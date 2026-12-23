@@ -1,6 +1,6 @@
 ##grflangid 0x01
 STR_GRF_NAME      :Future Logistics
-STR_GRF_DESC      :New technology for the Future Logistics game: drones first; hyperloop, rockets, data centres and more to follow. Values and graphics are placeholders.
+STR_GRF_DESC      :Transport technology from 2020 onwards: cargo drones and data centres (2020), reusable rockets (2025) and hyperloop (2030). Works in the standard game.
 STR_FAMILY_DRONE  :Drones
 STR_CARGO_DRONE   :Cargo Drone
 STR_DRONE_PORT    :Drone Port
@@ -18,3 +18,7 @@ STR_FAMILY_ROCKET               :Rockets
 STR_ROCKET                      :Reusable Rocket
 STR_SPACEPORT                   :Spaceport
 STR_DATA_CENTRE                 :Data Centre
+STR_PARAM_ARRIVAL        :Arrival of new technology
+STR_PARAM_ARRIVAL_DESC   :Choose whether drones, rockets and hyperloop arrive over the years or all in 2020
+STR_PARAM_ARRIVAL_STAGED :One after another from 2020
+STR_PARAM_ARRIVAL_ALL    :Everything in 2020

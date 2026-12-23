@@ -261,7 +261,7 @@ DayZeroMonopolies =
     require(not re.search(r"recipe=\w+/(rail_line|airport_pair)/\w+ fallback=\w+ result=success", tiny),
             "two villages should not get railways or airlines")
 
-    # The Future Logistics NewGRF itself: drones arrive in 2022 and rivals adopt them for mail.
+    # The Future Logistics NewGRF itself: drones arrive in 2020 and rivals adopt them for mail.
     fl_grf = ROOT / "mods/newgrf/future_logistics/future_logistics.grf"
     # The committed .grf must match its source; checked when an NML compiler is available ($NMLC or nmlc).
     nmlc = os.environ.get("NMLC") or shutil.which("nmlc")
@@ -286,7 +286,7 @@ DayZeroMonopolies =
     flying = re.findall(r"FL check company=\d+ vehicle=\d+ type=air connected=true served=true .*engine=464C0101:air:64 ", drone_run)
     require(len(flying) >= 4, "the drones did not serve their drone ports")
 
-    # Hyperloop arrives in 2035 on its own track type; National Rail adopts it five years later.
+    # Hyperloop arrives in 2030 on its own track type; National Rail adopts it five years later.
     tubes, tube_save = run("hyperloop-world", year=2041, grfs=[fl_grf], commands="future_logistics_tech validate\n")
     require("FL tech validate problems=0" in tubes, "the Future Logistics NewGRF has declaration problems in 2041")
     tube = re.search(r"FL rail company=1 kind=town cargo=\w+ track=HYPL vehicle=(\d+) .*locomotive=464C0101:rail:120 wagon=464C0101:rail:12[12]", tubes)
@@ -296,7 +296,7 @@ DayZeroMonopolies =
     require(re.search(rf"FL check company=1 vehicle={tube.group(1)} type=rail connected=true served=true ", tube_run),
             "the hyperloop pod did not serve its stations")
 
-    # Rockets arrive in 2050 and fly between spaceports; AeroLink adopts them two years later.
+    # Rockets arrive in 2025 and fly between spaceports; AeroLink adopts them two years later.
     rockets, rocket_save = run("rocket-world", year=2056, map_bits=9, grfs=[fl_grf], commands="future_logistics_tech validate\n")
     require("FL tech validate problems=0" in rockets, "the Future Logistics NewGRF has declaration problems in 2056")
     require(re.search(r"FL towns company=2 a=\d+ b=\d+ tier=city population=\d+,\d+ aircraft=464C0101:air:65", rockets)

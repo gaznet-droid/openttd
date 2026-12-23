@@ -9,21 +9,29 @@ so day-zero rivals and CorporateAI find and adopt it with no code naming it.
 | Item | What it is | Status |
 |---|---|---|
 | Drones (`fl_family/drone`) | Tech family, airport pair mechanic, mail market, town tier and up | Working |
-| Cargo Drone (`fl_id/cargo_drone`) | Helicopter-type aircraft for mail and express cargo, from 2022 | Working; placeholder graphics (base-game Tricario helicopter) |
-| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2022 | Working; helistation layout and graphics, three pads |
+| Cargo Drone (`fl_id/cargo_drone`) | Helicopter-type aircraft for mail and express cargo, from 2020 | Working; own graphics, from the handoff art |
+| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2020 | Working; helistation layout and graphics, three pads |
 | Hyperloop (`fl_family/hyperloop`) | Tech family on its own track type, rail line mechanic, passengers and mail, city tier and up | Working |
-| Hyperloop Tube (`HYPL`, `fl_id/hyperloop_track`) | Track type, from 2035, no level crossings, compatible with nothing else | Working; plain rail graphics |
-| Propulsion Pod, Passenger and Mail Capsules | The pod pulls capsules, as a locomotive pulls wagons | Working; base-game maglev graphics |
+| Hyperloop Tube (`HYPL`, `fl_id/hyperloop_track`) | Track type, from 2030, no level crossings, compatible with nothing else | Working; plain rail graphics |
+| Propulsion Pod, Passenger and Mail Capsules | The pod pulls capsules, as a locomotive pulls wagons | Working; own graphics (`tools/make_vehicles.py`) |
 | Rockets (`fl_family/rocket`) | Tech family, airport pair mechanic, passengers, mail and high-value freight, city tier and up | Working |
-| Reusable Rocket (`fl_id/rocket`) | Fast aircraft that needs a launch pad, from 2050 | Working; base-game Yate Haugan graphics, flies like an aircraft |
-| Spaceport (`fl_id/spaceport`) | Airport with a launch pad, from 2050 | Working; city airport layout and graphics |
-| Data Centre (`fl_industry/data_centre`, `fl_market/tech`) | Industry in towns that receives valuables, gold or diamonds; one per town | Generated and accepted; little to receive yet (see below); no revenue bonus |
+| Reusable Rocket (`fl_id/rocket`) | Fast aircraft that needs a launch pad, from 2025 | Working; base-game Yate Haugan graphics, flies like an aircraft |
+| Spaceport (`fl_id/spaceport`) | Airport with a launch pad, from 2025 | Working; city airport layout and graphics |
+| Data Centre (`fl_industry/data_centre`, `fl_market/tech`) | Industry in towns, from 2020, that receives valuables, gold or diamonds; one per town | Generated and accepted; little to receive yet (see below); no revenue bonus |
 
 AeroLink adopts drones two years after they arrive (its rule for any new air family);
 Metro & Regional adopts them for mail after one year (a rule in this NewGRF).
 National Rail adopts hyperloop five years after it arrives (its rule for any new rail family).
 AeroLink adopts rockets two years after they arrive; Integrated Logistics uses them for freight
 after three years (a rule in this NewGRF).
+
+## Dates and the standard game
+
+This NewGRF, Starship and Corporate Infrastructure run in unmodified OpenTTD (checked in 16.0); only the
+rival companies' use of the `fl_` badges needs the fork. Nothing arrives before 2020. The "Arrival of new
+technology" parameter chooses between one after another (drones and data centres 2020, rockets 2025,
+hyperloop 2030) and everything in 2020. In a game started more than two years before a vehicle's date,
+OpenTTD delays its arrival by up to 17 months at random.
 
 All numbers are placeholders until the balance pass; see [`PLACEHOLDERS.md`](PLACEHOLDERS.md).
 The art from the Corporate Infrastructure handoff (drone port, cargo drone, distribution centre,

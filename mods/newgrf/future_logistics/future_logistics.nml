@@ -3,8 +3,11 @@
  *
  * New technology that arrives over the decades, described with the shared tech format
  * (docs/future_logistics/tech_format.md) so rival companies find and adopt it. Every number
- * here is a placeholder until the balance pass; see PLACEHOLDERS.md. Graphics are placeholders
- * too: base-game sprites stand in until the art is converted.
+ * here is open to balancing; see PLACEHOLDERS.md. Drones and hyperloop vehicles have their own graphics
+ * (tools/make_vehicles.py); base-game sprites stand in for the rest until the art is converted.
+ *
+ * Works in unmodified OpenTTD. Nothing arrives before 2020: by default the technologies follow one another
+ * (drones 2020, rockets 2025, hyperloop 2030), and a parameter makes them all arrive in 2020.
  *
  * Build with NML 0.9.0: ./build.sh
  */
@@ -12,8 +15,22 @@ grf {
     grfid: "FL\01\01";
     name: string(STR_GRF_NAME);
     desc: string(STR_GRF_DESC);
-    version: 1;
-    min_compatible_version: 1;
+    version: 2;
+    min_compatible_version: 2;
+    param {
+        arrival {
+            type: int;
+            name: string(STR_PARAM_ARRIVAL);
+            desc: string(STR_PARAM_ARRIVAL_DESC);
+            min_value: 0;
+            max_value: 1;
+            def_value: 0;
+            names: {
+                0: string(STR_PARAM_ARRIVAL_STAGED);
+                1: string(STR_PARAM_ARRIVAL_ALL);
+            };
+        }
+    }
 }
 
 cargotable {
@@ -88,23 +105,60 @@ item(FEAT_BADGES, family_drone, 0) { property { label: "fl_family/drone"; name: 
 item(FEAT_BADGES, family_hyperloop, 1) { property { label: "fl_family/hyperloop"; name: string(STR_FAMILY_HYPERLOOP); } }
 item(FEAT_BADGES, family_rocket, 2) { property { label: "fl_family/rocket"; name: string(STR_FAMILY_ROCKET); } }
 
-/* Cargo drone. Placeholder graphics: the base-game Tricario helicopter sprite. */
+/* Cargo drone. The art shows its own four rotors, so the helicopter rotor the game adds is blank. */
+spriteset(drone_body, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_1x.png") {
+    [0, 0, 30, 20, -15, -16]
+    [30, 0, 30, 20, -15, -16]
+    [60, 0, 30, 20, -15, -16]
+    [90, 0, 30, 20, -15, -16]
+    [120, 0, 30, 20, -15, -16]
+    [150, 0, 30, 20, -15, -16]
+    [180, 0, 30, 20, -15, -16]
+    [210, 0, 30, 20, -15, -16]
+}
+alternative_sprites(drone_body, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_2x.png") {
+    [0, 0, 60, 40, -30, -32]
+    [60, 0, 60, 40, -30, -32]
+    [120, 0, 60, 40, -30, -32]
+    [180, 0, 60, 40, -30, -32]
+    [240, 0, 60, 40, -30, -32]
+    [300, 0, 60, 40, -30, -32]
+    [360, 0, 60, 40, -30, -32]
+    [420, 0, 60, 40, -30, -32]
+}
+alternative_sprites(drone_body, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_4x.png") {
+    [0, 0, 120, 80, -60, -64]
+    [120, 0, 120, 80, -60, -64]
+    [240, 0, 120, 80, -60, -64]
+    [360, 0, 120, 80, -60, -64]
+    [480, 0, 120, 80, -60, -64]
+    [600, 0, 120, 80, -60, -64]
+    [720, 0, 120, 80, -60, -64]
+    [840, 0, 120, 80, -60, -64]
+}
+spriteset(drone_no_rotor, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/blank.png") {
+    [0, 0, 1, 1, 0, 0]
+    [0, 0, 1, 1, 0, 0]
+    [0, 0, 1, 1, 0, 0]
+    [0, 0, 1, 1, 0, 0]
+}
+
 item(FEAT_AIRCRAFT, cargo_drone, 64) {
     property {
         name:                         string(STR_CARGO_DRONE);
         climates_available:           ALL_CLIMATES;
-        introduction_date:            date(2022, 1, 1);
+        introduction_date:            date(2020, 1, 1);
         model_life:                   40;
         vehicle_life:                 12;
         reliability_decay:            20;
-        loading_speed:                10;
-        sprite_id:                    9;
+        loading_speed:                16;
+        sprite_id:                    SPRITE_ID_NEW_AIRCRAFT;
         aircraft_type:                AIRCRAFT_TYPE_HELICOPTER;
-        cost_factor:                  20;
-        running_cost_factor:          12;
-        speed:                        120 km/h;
+        cost_factor:                  8;
+        running_cost_factor:          8;
+        speed:                        160 km/h;
         acceleration:                 20;
-        passenger_capacity:           8;
+        passenger_capacity:           16;
         mail_capacity:                0;
         /* Passengers are excluded, so the game makes mail, the first refittable cargo, the default. */
         refittable_cargo_classes:     bitmask(CC_MAIL, CC_EXPRESS);
@@ -113,6 +167,12 @@ item(FEAT_AIRCRAFT, cargo_drone, 64) {
         sound_effect:                 SOUND_TAKEOFF_HELICOPTER;
         badges: ["fl_format/2", "fl_id/cargo_drone", "fl_tech/drone", "fl_needs/drone_pad",
                  "fl_role/express", "fl_role/parcel", "role/mail", "power/electric"];
+    }
+    graphics {
+        default: drone_body;
+    }
+    livery_override(cargo_drone) {
+        drone_no_rotor;
     }
 }
 
@@ -131,7 +191,7 @@ item(FEAT_AIRPORTS, drone_port, 1) {
     property {
         override:         8;
         name:             string(STR_DRONE_PORT);
-        years_available:  [2022, 65535];
+        years_available:  [2020, 65535];
         catchment_area:   4;
         noise_level:      1;
         maintenance_cost: 10;
@@ -150,12 +210,12 @@ item(FEAT_RAILTYPES, hyperloop_track) {
         build_window_caption:     string(STR_HYPERLOOP_BUILD);
         autoreplace_text:         string(STR_HYPERLOOP_REPLACE);
         new_engine_text:          string(STR_HYPERLOOP_NEW_ENGINE);
-        introduction_date:        date(2035, 1, 1);
+        introduction_date:        date(2030, 1, 1);
         compatible_railtype_list: ["HYPL"];
         powered_railtype_list:    ["HYPL"];
         railtype_flags:           bitmask(RAILTYPE_FLAG_NO_LEVEL_CROSSING);
         acceleration_model:       2;
-        speed_limit:              900 km/h;
+        speed_limit:              1100 km/h;
         construction_cost:        2000;
         maintenance_cost:         600;
         sort_order:               0x50;
@@ -163,67 +223,172 @@ item(FEAT_RAILTYPES, hyperloop_track) {
     }
 }
 
-/* Propulsion pod: pulls the capsules. Placeholder graphics: the base-game Lev4 'Chimaera' maglev. */
+/* Propulsion pod: pulls the capsules. */
+spriteset(pod_sprites, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/hyperloop_pod_1x.png") {
+    [0, 0, 44, 36, -22, -24]
+    [44, 0, 44, 36, -22, -24]
+    [88, 0, 44, 36, -22, -24]
+    [132, 0, 44, 36, -22, -24]
+    [176, 0, 44, 36, -22, -24]
+    [220, 0, 44, 36, -22, -24]
+    [264, 0, 44, 36, -22, -24]
+    [308, 0, 44, 36, -22, -24]
+}
+alternative_sprites(pod_sprites, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/hyperloop_pod_2x.png") {
+    [0, 0, 88, 72, -44, -48]
+    [88, 0, 88, 72, -44, -48]
+    [176, 0, 88, 72, -44, -48]
+    [264, 0, 88, 72, -44, -48]
+    [352, 0, 88, 72, -44, -48]
+    [440, 0, 88, 72, -44, -48]
+    [528, 0, 88, 72, -44, -48]
+    [616, 0, 88, 72, -44, -48]
+}
+alternative_sprites(pod_sprites, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/hyperloop_pod_4x.png") {
+    [0, 0, 176, 144, -88, -96]
+    [176, 0, 176, 144, -88, -96]
+    [352, 0, 176, 144, -88, -96]
+    [528, 0, 176, 144, -88, -96]
+    [704, 0, 176, 144, -88, -96]
+    [880, 0, 176, 144, -88, -96]
+    [1056, 0, 176, 144, -88, -96]
+    [1232, 0, 176, 144, -88, -96]
+}
+
 item(FEAT_TRAINS, hyperloop_pod, 120) {
     property {
         name:                string(STR_HYPERLOOP_POD);
         climates_available:  ALL_CLIMATES;
-        introduction_date:   date(2035, 1, 1);
+        introduction_date:   date(2030, 1, 1);
         model_life:          40;
         vehicle_life:        30;
         reliability_decay:   10;
         track_type:          HYPL;
-        sprite_id:           31;
+        sprite_id:           SPRITE_ID_NEW_TRAIN;
         engine_class:        ENGINE_CLASS_MAGLEV;
-        speed:               700 km/h;
+        speed:               1000 km/h;
         power:               12000 kW;
         weight:              40 ton;
         tractive_effort_coefficient: 0.3;
-        cost_factor:         200;
+        cost_factor:         160;
         running_cost_factor: 150;
         running_cost_base:   RUNNING_COST_ELECTRIC;
         cargo_capacity:      0;
         badges: ["fl_format/2", "fl_id/hyperloop_pod", "fl_tech/hyperloop", "role/express", "power/electric"];
     }
+    graphics {
+        default: pod_sprites;
+    }
 }
 
-/* Passenger capsule. Placeholder graphics: the base-game maglev passenger carriage. */
+/* Passenger capsule. The game delays each vehicle's arrival by up to 17 months at random, so the capsules are due
+ * early enough to be there when the pod arrives. */
+spriteset(passenger_capsule_sprites, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/hyperloop_passenger_1x.png") {
+    [0, 0, 44, 36, -22, -24]
+    [44, 0, 44, 36, -22, -24]
+    [88, 0, 44, 36, -22, -24]
+    [132, 0, 44, 36, -22, -24]
+    [176, 0, 44, 36, -22, -24]
+    [220, 0, 44, 36, -22, -24]
+    [264, 0, 44, 36, -22, -24]
+    [308, 0, 44, 36, -22, -24]
+}
+alternative_sprites(passenger_capsule_sprites, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/hyperloop_passenger_2x.png") {
+    [0, 0, 88, 72, -44, -48]
+    [88, 0, 88, 72, -44, -48]
+    [176, 0, 88, 72, -44, -48]
+    [264, 0, 88, 72, -44, -48]
+    [352, 0, 88, 72, -44, -48]
+    [440, 0, 88, 72, -44, -48]
+    [528, 0, 88, 72, -44, -48]
+    [616, 0, 88, 72, -44, -48]
+}
+alternative_sprites(passenger_capsule_sprites, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/hyperloop_passenger_4x.png") {
+    [0, 0, 176, 144, -88, -96]
+    [176, 0, 176, 144, -88, -96]
+    [352, 0, 176, 144, -88, -96]
+    [528, 0, 176, 144, -88, -96]
+    [704, 0, 176, 144, -88, -96]
+    [880, 0, 176, 144, -88, -96]
+    [1056, 0, 176, 144, -88, -96]
+    [1232, 0, 176, 144, -88, -96]
+}
+
 item(FEAT_TRAINS, hyperloop_passenger_capsule, 121) {
     property {
         name:                string(STR_HYPERLOOP_PASSENGER_CAPSULE);
         climates_available:  ALL_CLIMATES;
-        introduction_date:   date(2035, 1, 1);
+        introduction_date:   date(2028, 8, 1);
         model_life:          40;
         vehicle_life:        30;
+        loading_speed:       20;
         track_type:          HYPL;
-        sprite_id:           60;
+        sprite_id:           SPRITE_ID_NEW_TRAIN;
         power:               0;
         weight:              12 ton;
         cost_factor:         60;
-        cargo_capacity:      60;
+        cargo_capacity:      75;
         default_cargo_type:  PASS;
         refittable_cargo_classes: bitmask(CC_PASSENGERS);
         badges: ["fl_format/2", "fl_id/hyperloop_passenger_capsule", "fl_tech/hyperloop", "role/passenger"];
     }
+    graphics {
+        default: passenger_capsule_sprites;
+    }
 }
 
-/* Mail capsule. Placeholder graphics: the base-game maglev mail van. */
+/* Mail capsule. */
+spriteset(mail_capsule_sprites, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/hyperloop_mail_1x.png") {
+    [0, 0, 44, 36, -22, -24]
+    [44, 0, 44, 36, -22, -24]
+    [88, 0, 44, 36, -22, -24]
+    [132, 0, 44, 36, -22, -24]
+    [176, 0, 44, 36, -22, -24]
+    [220, 0, 44, 36, -22, -24]
+    [264, 0, 44, 36, -22, -24]
+    [308, 0, 44, 36, -22, -24]
+}
+alternative_sprites(mail_capsule_sprites, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/hyperloop_mail_2x.png") {
+    [0, 0, 88, 72, -44, -48]
+    [88, 0, 88, 72, -44, -48]
+    [176, 0, 88, 72, -44, -48]
+    [264, 0, 88, 72, -44, -48]
+    [352, 0, 88, 72, -44, -48]
+    [440, 0, 88, 72, -44, -48]
+    [528, 0, 88, 72, -44, -48]
+    [616, 0, 88, 72, -44, -48]
+}
+alternative_sprites(mail_capsule_sprites, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/hyperloop_mail_4x.png") {
+    [0, 0, 176, 144, -88, -96]
+    [176, 0, 176, 144, -88, -96]
+    [352, 0, 176, 144, -88, -96]
+    [528, 0, 176, 144, -88, -96]
+    [704, 0, 176, 144, -88, -96]
+    [880, 0, 176, 144, -88, -96]
+    [1056, 0, 176, 144, -88, -96]
+    [1232, 0, 176, 144, -88, -96]
+}
+
 item(FEAT_TRAINS, hyperloop_mail_capsule, 122) {
     property {
         name:                string(STR_HYPERLOOP_MAIL_CAPSULE);
         climates_available:  ALL_CLIMATES;
-        introduction_date:   date(2035, 1, 1);
+        introduction_date:   date(2028, 8, 1);
         model_life:          40;
         vehicle_life:        30;
+        loading_speed:       20;
         track_type:          HYPL;
-        sprite_id:           62;
+        sprite_id:           SPRITE_ID_NEW_TRAIN;
         power:               0;
         weight:              10 ton;
         cost_factor:         50;
-        cargo_capacity:      50;
+        cargo_capacity:      60;
         default_cargo_type:  MAIL;
         refittable_cargo_classes: bitmask(CC_MAIL, CC_EXPRESS);
         badges: ["fl_format/2", "fl_id/hyperloop_mail_capsule", "fl_tech/hyperloop", "role/mail"];
+    }
+    graphics {
+        default: mail_capsule_sprites;
     }
 }
 
@@ -233,7 +398,7 @@ item(FEAT_AIRCRAFT, rocket, 65) {
     property {
         name:                         string(STR_ROCKET);
         climates_available:           ALL_CLIMATES;
-        introduction_date:            date(2050, 1, 1);
+        introduction_date:            date(2025, 1, 1);
         model_life:                   40;
         vehicle_life:                 25;
         reliability_decay:            20;
@@ -268,7 +433,7 @@ item(FEAT_AIRPORTS, spaceport, 3) {
     property {
         override:         1;
         name:             string(STR_SPACEPORT);
-        years_available:  [2050, 65535];
+        years_available:  [2025, 65535];
         catchment_area:   6;
         noise_level:      20;
         maintenance_cost: 60;
@@ -287,11 +452,21 @@ item(FEAT_INDUSTRIES, data_centre, 0) {
         cargo_types:          [accept_cargo("VALU"), accept_cargo("GOLD"), accept_cargo("DIAM")];
         fund_cost_multiplier: 255;
         prob_map_gen:         3;
-        prob_in_game:         0;
+        prob_in_game:         2;
         badges: ["fl_format/2", "fl_id/data_centre", "fl_industry/data_centre", "fl_market/tech"];
     }
     graphics {
-        /* One data centre per town. */
-        location_check: industry_town_count(data_centre) == 0 ? CB_RESULT_LOCATION_ALLOW : CB_RESULT_LOCATION_DISALLOW;
+        /* From 2020, one data centre per town. */
+        location_check: (current_year >= 2020 && industry_town_count(data_centre) == 0) ? CB_RESULT_LOCATION_ALLOW : CB_RESULT_LOCATION_DISALLOW;
     }
+}
+
+/* The "all in 2020" setting. */
+if (arrival == 1) {
+    item(FEAT_RAILTYPES, hyperloop_track) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_TRAINS, hyperloop_pod) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_TRAINS, hyperloop_passenger_capsule) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_TRAINS, hyperloop_mail_capsule) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_AIRCRAFT, rocket) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_AIRPORTS, spaceport) { property { years_available: [2020, 65535]; } }
 }

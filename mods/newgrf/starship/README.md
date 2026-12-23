@@ -20,7 +20,7 @@ NewGRF settings.
 
 | Item | Kind | What it is |
 |---|---|---|
-| Starship | aircraft (large) | 500 passengers and 120 mail, or express and armoured cargo, between launch sites at 2000 km/h, from 2045 |
+| Starship | aircraft (large) | 500 passengers and 120 mail, or express and armoured cargo, between launch sites at 2000 km/h, from 2035 (or 2020, by parameter) |
 | Starship Launch Site | airport (5×4) | The launch complex from the handoff art: launch tower and mount, hangar and propellant tanks |
 
 ## How it fits the tech format

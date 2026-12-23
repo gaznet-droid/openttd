@@ -15,8 +15,22 @@ grf {
     grfid: "FL\01\02";
     name: string(STR_GRF_NAME);
     desc: string(STR_GRF_DESC);
-    version: 1;
-    min_compatible_version: 1;
+    version: 2;
+    min_compatible_version: 2;
+    param {
+        arrival {
+            type: int;
+            name: string(STR_PARAM_ARRIVAL);
+            desc: string(STR_PARAM_ARRIVAL_DESC);
+            min_value: 0;
+            max_value: 1;
+            def_value: 0;
+            names: {
+                0: string(STR_PARAM_ARRIVAL_STAGED);
+                1: string(STR_PARAM_ARRIVAL_ALL);
+            };
+        }
+    }
 }
 
 cargotable {
@@ -154,7 +168,7 @@ item(FEAT_AIRCRAFT, starship, 64) {
     property {
         name:                         string(STR_STARSHIP);
         climates_available:           ALL_CLIMATES;
-        introduction_date:            date(2045, 1, 1);
+        introduction_date:            date(2035, 1, 1);
         model_life:                   50;
         vehicle_life:                 30;
         reliability_decay:            15;
@@ -428,10 +442,16 @@ item(FEAT_AIRPORTS, starship_launch_site, 1) {
         override:         0;
         name:             string(STR_STARSHIP_LAUNCH_SITE);
         layouts:          [starship_pad_layout];
-        years_available:  [2045, 65535];
+        years_available:  [2035, 65535];
         catchment_area:   6;
         noise_level:      25;
         maintenance_cost: 80;
         badges: ["fl_format/2", "fl_id/starship_launch_site", "fl_tech/rocket", "fl_provides/launchpad"];
     }
+}
+
+/* The "everything in 2020" setting. */
+if (arrival == 1) {
+    item(FEAT_AIRCRAFT, starship) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_AIRPORTS, starship_launch_site) { property { years_available: [2020, 65535]; } }
 }
