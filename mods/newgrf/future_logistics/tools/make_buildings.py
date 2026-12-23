@@ -757,7 +757,7 @@ def data_centre():
     for tag, number, graphics in [("data_centre_plain", 0, "data_centre_site")] + tiles:
         text.append(f"item(FEAT_INDUSTRYTILES, {tag}, {number}) {{\n    property {{\n        substitute: 0;\n"
                     f"        land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);\n"
-                    f'        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];\n    }}\n'
+                    f'        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];\n    }}\n'
                     f"    graphics {{\n        default: {graphics};\n        autoslope: CB_RESULT_NO_AUTOSLOPE;\n    }}\n}}")
     text.append("tilelayout data_centre_tiles {\n" + "\n".join(layout) + "\n}")
     finish_block("data_centre", sheet, text)

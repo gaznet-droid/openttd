@@ -4,13 +4,14 @@
  * Before the calendar moves, this script opens the rival companies, builds each of them a working
  * network that suits its character and the size of the world, and tells the player who they are up
  * against. Afterwards it runs those companies: it adds vehicles where cargo waits, sells what loses
- * money, renews old vehicles, opens new routes and takes up new technology.
+ * money, renews old vehicles, opens new routes and takes up new technology. It also pays the founders of server farms.
  *
  * OpenTTD does not let a game script open a company, so the RivalSeat AI holds each place. Without it the game's own
  * stand-in does the same, but the game opens an error window about the missing AI.
  */
 require("finder.nut");
 require("builder.nut");
+require("farms.nut");
 
 class EstablishedRivals extends GSController {
     static PROFILES = [
@@ -36,20 +37,22 @@ class EstablishedRivals extends GSController {
     rivals = null;  ///< {company, profile, name, routes, built, stations, own}
     used = null;    ///< Shared by all builders; see Builder.
     news = null;    ///< Technology already announced.
+    farms = null;   ///< See ServerFarms.
     old_pause_level = 1;
 
     constructor() {
         this.rivals = [];
         this.used = {};
         this.news = {};
+        this.farms = [];
     }
 
     function Save() {
-        return {ready = this.ready, rivals = this.rivals, used = this.used, news = this.news, old_pause_level = this.old_pause_level};
+        return {ready = this.ready, rivals = this.rivals, used = this.used, news = this.news, farms = this.farms, old_pause_level = this.old_pause_level};
     }
 
     function Load(version, data) {
-        foreach (key in ["ready", "rivals", "used", "news", "old_pause_level"]) if (key in data) this[key] = data[key];
+        foreach (key in ["ready", "rivals", "used", "news", "farms", "old_pause_level"]) if (key in data) this[key] = data[key];
     }
 
     function Start() {
@@ -233,25 +236,33 @@ class EstablishedRivals extends GSController {
     /* ---- After the start ---- */
 
     function Run() {
+        local farms = ServerFarms(this.farms);
         local month = GSDate.GetMonth(GSDate.GetCurrentDate());
         while (true) {
-            this.HandleEvents();
+            this.HandleEvents(farms);
+            farms.Daily();
             local now = GSDate.GetMonth(GSDate.GetCurrentDate());
             if (now != month) {
                 month = now;
+                farms.Monthly();
                 foreach (rival in this.rivals) this.Monthly(rival);
             }
             this.Sleep(74);
         }
     }
 
-    function HandleEvents() {
+    function HandleEvents(farms) {
         while (GSEventController.IsEventWaiting()) {
             local event = GSEventController.GetNextEvent();
-            local gone = null;
+            local gone = null, heir = null;
             if (event.GetEventType() == GSEvent.ET_COMPANY_BANKRUPT) gone = GSEventCompanyBankrupt.Convert(event).GetCompanyID();
-            if (event.GetEventType() == GSEvent.ET_COMPANY_MERGER) gone = GSEventCompanyMerger.Convert(event).GetOldCompanyID();
+            if (event.GetEventType() == GSEvent.ET_COMPANY_MERGER) {
+                local merger = GSEventCompanyMerger.Convert(event);
+                gone = merger.GetOldCompanyID();
+                heir = merger.GetNewCompanyID();
+            }
             if (gone == null) continue;
+            farms.Inherit(gone, heir);
             foreach (index, rival in this.rivals) {
                 if (rival.company != gone) continue;
                 GSLog.Info(rival.name + " is gone.");

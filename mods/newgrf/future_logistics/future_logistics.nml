@@ -15,7 +15,7 @@ grf {
     grfid: "FL\01\01";
     name: string(STR_GRF_NAME);
     desc: string(STR_GRF_DESC);
-    version: 4;
+    version: 5;
     min_compatible_version: 3;
     param {
         arrival {
@@ -34,7 +34,7 @@ grf {
 }
 
 cargotable {
-    PASS, MAIL, VALU, GOLD, DIAM
+    PASS, MAIL, VALU, GOLD, DIAM, GOOD
 }
 
 railtypetable {
@@ -1701,9 +1701,9 @@ item(FEAT_AIRPORTS, spaceport, 3) {
     graphics { default: spaceport_preview; }
 }
 
-/* Data centre. Receives valuables, gold or diamonds (whichever the climate's banks hold) and produces
- * nothing. One per town, and the most expensive industry to fund. The company revenue bonus from the
- * handoff is not implemented: it needs game code and an agreed formula.
+/* Data centre, called Server Farm in the game. Receives goods, valuables, gold or diamonds and produces nothing.
+ * Only companies found one, one per town, and it is the most expensive industry to fund. It earns money for its
+ * founder whoever delivers; the Established Rivals game script (mods/gamescripts) pays that, because a NewGRF cannot.
  * It stands on 4 by 4 flat tiles, near a town. */
 /* Made by tools/make_buildings.py: data_centre */
 spriteset(data_centre_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/data_centre_1x.png") {
@@ -1841,7 +1841,7 @@ item(FEAT_INDUSTRYTILES, data_centre_plain, 0) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_site;
@@ -1852,7 +1852,7 @@ item(FEAT_INDUSTRYTILES, data_centre_3_0, 1) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_3_0_stage;
@@ -1863,7 +1863,7 @@ item(FEAT_INDUSTRYTILES, data_centre_3_1, 2) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_3_1_stage;
@@ -1874,7 +1874,7 @@ item(FEAT_INDUSTRYTILES, data_centre_3_2, 3) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_3_2_stage;
@@ -1885,7 +1885,7 @@ item(FEAT_INDUSTRYTILES, data_centre_0_3, 4) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_0_3_stage;
@@ -1896,7 +1896,7 @@ item(FEAT_INDUSTRYTILES, data_centre_1_3, 5) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_1_3_stage;
@@ -1907,7 +1907,7 @@ item(FEAT_INDUSTRYTILES, data_centre_2_3, 6) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_2_3_stage;
@@ -1918,7 +1918,7 @@ item(FEAT_INDUSTRYTILES, data_centre_3_3, 7) {
     property {
         substitute: 0;
         land_shape_flags: bitmask(LSF_ONLY_ON_FLAT_LAND);
-        accepted_cargos: [[VALU, 8], [GOLD, 8], [DIAM, 8]];
+        accepted_cargos: [[GOOD, 8], [VALU, 8], [GOLD, 8], [DIAM, 8]];
     }
     graphics {
         default: data_centre_3_3_stage;
@@ -1958,20 +1958,32 @@ switch (FEAT_INDUSTRIES, SELF, data_centre_date, current_year) {
     data_centre_distance;
 }
 
+/* Scripts cannot see who founded an industry, but they can see its production level, which means nothing here
+ * because nothing is produced. So it holds the founder: 100 plus the company number, or the usual 16 for no company.
+ * The Established Rivals game script reads it. Nothing may change it afterwards. */
+switch (FEAT_INDUSTRIES, SELF, data_centre_founder_level, founder) {
+    0..14: return 100 + founder;
+    return 16;
+}
+
 item(FEAT_INDUSTRIES, data_centre, 0) {
     property {
         substitute:           INDUSTRYTYPE_TEMPERATE_BANK;
         name:                 string(STR_DATA_CENTRE);
         layouts:              [data_centre_tiles];
         spec_flags:           0; // Not the bank's: it takes the place of houses in a large town.
-        cargo_types:          [accept_cargo("VALU"), accept_cargo("GOLD"), accept_cargo("DIAM")];
+        cargo_types:          [accept_cargo("GOOD"), accept_cargo("VALU"), accept_cargo("GOLD"), accept_cargo("DIAM")];
         fund_cost_multiplier: 255;
-        prob_map_gen:         3;
-        prob_in_game:         2;
+        prob_map_gen:         0; // Only companies found one.
+        prob_in_game:         0;
         badges: ["fl_format/2", "fl_id/data_centre", "fl_industry/data_centre", "fl_market/tech"];
     }
     graphics {
-        location_check: data_centre_date;
+        location_check:      data_centre_date;
+        build_prod_change:   data_centre_founder_level;
+        monthly_prod_change: return CB_RESULT_IND_PROD_NO_CHANGE;
+        random_prod_change:  return CB_RESULT_IND_PROD_NO_CHANGE;
+        extra_text_fund:     return string(STR_DATA_CENTRE_FUND);
     }
 }
 

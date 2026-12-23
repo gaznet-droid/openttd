@@ -17,6 +17,18 @@ what loses money, renews old vehicles, opens new routes when a company can affor
 
 Drones, rockets and hyperloop need the Future Logistics NewGRFs (`mods/newgrf/`); without them the rivals use ordinary vehicles.
 
+## Server farms
+
+The Future Logistics NewGRF (version 5 or later) has a server farm that only companies can found. Every month this script
+pays the founder for all goods, valuables, gold and diamonds that any company delivered to it. The company that delivers
+still gets its normal payment.
+
+- Each unit earns what the game would pay to carry it 100 tiles in 10 days, times 10 for goods and times 50 for valuables,
+  gold and diamonds. This follows inflation. A setting halves or doubles it.
+- The money counts as income. The game has no income line for industries, so it is on the Ships line of the finances window.
+- The window of the server farm shows its founder and what it earned.
+- When a company is bought, its server farms go to the buyer. When it goes bankrupt, they earn nothing any more.
+
 ## Installing
 
 On a Mac, OpenTTD keeps add-ons in `Documents/OpenTTD`.
@@ -45,5 +57,6 @@ error window saying that no AI was found, which you have to close.
 
 ## Files
 
-`finder.nut` finds routes for roads, railways and ships; `builder.nut` builds one service at a time; `main.nut` holds the
+`finder.nut` finds routes for roads, railways and ships; `builder.nut` builds one service at a time; `farms.nut` pays the
+founders of server farms; `main.nut` holds the
 rivals, the head start and the running afterwards. Rival names, characters and plans are in `PROFILES` in `main.nut`.

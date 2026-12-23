@@ -38,9 +38,9 @@ record the decision here.
 | Rockets family | minimum market tier / markets | city / passengers, mail, freight | |
 | AeroLink / Integrated Logistics | rocket adoption delay | 2 years / 3 years (freight) | AeroLink's is its built-in rule for any new air family |
 | Data Centre | layout and graphics | the handoff art, 4×4 flat tiles | Within 25 tiles of a town centre |
-| Data Centre | accepts / produces | valuables, gold or diamonds / nothing | The handoff says "gold from banks"; which bank cargo per climate is open |
+| Server Farm (data centre) | accepts / produces | goods, valuables, gold and diamonds, as far as the climate has them / nothing | Gareth's choice |
 | Data Centre | funding cost multiplier | 255 (the maximum) | The handoff wants about £2 million and the most expensive building |
-| Data Centre | generation | 3 at map generation, 2 later | None before 2020 |
-| Data Centre | revenue bonus | not implemented | Needs game code and an agreed formula (handoff decision 4) |
+| Server Farm (data centre) | generation | none | Only companies found them (Gareth's choice) |
+| Server Farm (data centre) | earnings of the founder | each unit earns what carrying it 100 tiles in 10 days pays, times 10 for goods and 50 for the others | Paid by the Established Rivals game script, `RATES` in `farms.nut`; the numbers are a first guess |
 | Integrated Logistics | preferred market | tech | So it serves data centres first when it can reach them |
 

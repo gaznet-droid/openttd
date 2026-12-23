@@ -1,0 +1,4 @@
+##plural 0
+
+STR_FARM_EARNINGS :{BLACK}Founded by {YELLOW}{COMPANY}{BLACK}, which earns from every delivery by any company.{}Earned last month: {YELLOW}{CURRENCY_LONG}{BLACK}. In total: {YELLOW}{CURRENCY_LONG}
+STR_FARM_NOBODY   :{BLACK}No company owns this server farm, so its earnings go to nobody.

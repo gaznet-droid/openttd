@@ -2,8 +2,8 @@
 class EstablishedRivalsInfo extends GSInfo {
     function GetAuthor() { return "Future Logistics contributors"; }
     function GetName() { return "EstablishedRivals"; }
-    function GetDescription() { return "You are the newcomer: up to four rival companies already run railways, airlines, buses, lorries and ferries when the game starts, and keep growing. Install the small RivalSeat AI with it."; }
-    function GetVersion() { return 1; }
+    function GetDescription() { return "You are the newcomer: up to four rival companies already run railways, airlines, buses, lorries and ferries when the game starts, and keep growing. Also pays the founders of server farms. Install the small RivalSeat AI with it."; }
+    function GetVersion() { return 2; }
     function GetDate() { return "2026-12-23"; }
     function GetShortName() { return "ESRV"; }
     function GetAPIVersion() { return "15"; }
@@ -17,6 +17,8 @@ class EstablishedRivalsInfo extends GSInfo {
         AddSetting({name = "growth", description = "How fast they grow afterwards", min_value = 0, max_value = 3, default_value = 2, flags = CONFIG_INGAME});
         AddLabels("growth", {_0 = "Leave them to their own AI", _1 = "Slowly", _2 = "Normally", _3 = "Quickly"});
         AddSetting({name = "future_tech", description = "Rivals use drones, rockets and hyperloop (needs the Future Logistics NewGRFs)", min_value = 0, max_value = 1, default_value = 1, flags = CONFIG_BOOLEAN | CONFIG_INGAME});
+        AddSetting({name = "server_farms", description = "What server farms earn for their founder (needs the Future Logistics NewGRF)", min_value = 1, max_value = 3, default_value = 2, flags = CONFIG_INGAME});
+        AddLabels("server_farms", {_1 = "Half", _2 = "Normal", _3 = "Double"});
     }
 }
 RegisterGS(EstablishedRivalsInfo());

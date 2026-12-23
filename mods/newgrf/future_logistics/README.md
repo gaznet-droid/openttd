@@ -17,7 +17,7 @@ so day-zero rivals and CorporateAI find and adopt it with no code naming it.
 | Rockets (`fl_family/rocket`) | Tech family, airport pair mechanic, passengers, mail and high-value freight, city tier and up | Working |
 | Reusable Rocket (`fl_id/rocket`) | Fast aircraft that needs a launch pad, from 2025 | Working; own graphics. Lands on a pad, launches straight up, and goes to the hangar on a transporter |
 | Spaceport (`fl_id/spaceport`) | Airport with a launch pad, from 2025 | Working; own graphics, 5×4 with two launch pads (it moves like a commuter airport) |
-| Data Centre (`fl_industry/data_centre`, `fl_market/tech`) | Industry near towns, from 2020, that receives valuables, gold or diamonds; one per town | Own graphics (the handoff art), 4×4 flat tiles within 25 tiles of a town centre. Generated and accepted; little to receive yet (see below); no revenue bonus |
+| Server Farm (`fl_industry/data_centre`, `fl_market/tech`; data centre in the source) | Industry that only companies found, from 2020; it receives goods, valuables, gold or diamonds and earns money for its founder, whoever delivers | Working; own graphics (the handoff art), 4×4 flat tiles within 25 tiles of a town centre, one per town. The earnings need the [Established Rivals](../../gamescripts/EstablishedRivals/README.md) game script |
 
 AeroLink adopts drones two years after they arrive (its rule for any new air family);
 Metro & Regional adopts them for mail after one year (a rule in this NewGRF).
@@ -42,12 +42,12 @@ used by [`../starship/`](../starship/README.md), a separate package in the same 
 
 ## Known limits
 
-- Rivals rarely serve data centres: temperate maps seldom start with banks, the only source of
-  what data centres receive. Trucks can reach town-centre industries, using town roads and
+- Temperate maps seldom start with banks, so goods are the usual supply for server farms there.
+  Trucks can reach town-centre industries, using town roads and
   drive-through stops on them, once there is cargo to carry.
-- The data centre's company revenue bonus, the distribution centre / cargo hub and parcels
+- The distribution centre / cargo hub and parcels
   wait on decisions from the Corporate Infrastructure handoff (what "cargo" means, whether the
-  hub creates or forwards cargo, how the bonus works).
+  hub creates or forwards cargo).
 
 ## Building
 
@@ -66,6 +66,8 @@ vehicles) and `tools/make_buildings.py` (everything else). The second also rewri
 
 ## Notes for adding content
 
+- The production level of a server farm holds its founder (100 plus the company number), because scripts cannot see who
+  founded an industry. The Established Rivals game script relies on that and on the industry's number, 0.
 - Tag every item with `fl_format/2` and its `fl_` tags, plus the shared `role/` and `power/`
   badges (tech_format.md, "Fitting in with community content").
 - The first NewGRF airport based on a built-in airport replaces it in OpenTTD. This file
