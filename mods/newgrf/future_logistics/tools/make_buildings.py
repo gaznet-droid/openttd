@@ -575,7 +575,7 @@ def rocket_sprite(legs):
     return out, -wide // 2, -h, False
 
 
-def flame(frame, room=None):
+def flame(frame, room=None, size=1.0):
     """Engine flame in the handoff art's style, below a rocket whose foot is at (0, 0). room: pixels to the ground."""
     art = Image.open(HERE / "art/originals/rocket_powered.png").convert("RGBA")
     unit = art.width / 1000
@@ -583,7 +583,7 @@ def flame(frame, room=None):
     pixels = np.asarray(art).astype(float)
     warm = (pixels[..., 0] > 150) & (pixels[..., 0] - pixels[..., 2] > 30) | (pixels[..., :3].min(-1) > 225)
     pixels[..., 3] = np.where(warm & (pixels[..., 3] > 100), 255, 0)
-    size = 56 + 4 * (frame % 2), (92, 112, 102)[frame]
+    size = round((56 + 4 * (frame % 2)) * size), round((92, 112, 102)[frame] * size)
     small = np.asarray(Image.fromarray(pixels.astype(np.uint8)).convert("RGBa").resize(size, Image.LANCZOS)).astype(float)
     if frame == 2:
         small = small[:, ::-1]
@@ -592,14 +592,14 @@ def flame(frame, room=None):
     return small, -size[0] // 2, -8, False
 
 
-def cloud(frame, age, front):
+def cloud(frame, age, front, size=1.0):
     """Exhaust on the ground round the foot of a launch or landing, in hard-edged puffs. age: 0 just lit, 1 blown away.
     front: only the low puffs nearest the viewer, which cover the rocket's foot."""
     rng = random.Random(7 + (1 if front else 0))
-    w, h = 336, 176
+    w, h = round(336 * size), round(176 * size)
     image = np.zeros((h, w, 4))
-    yy, xx = np.mgrid[0:h, 0:w].astype(float)
-    cx, cy = w / 2, 96
+    yy, xx = np.mgrid[0:h, 0:w] / size
+    cx, cy = 168, 96
     puffs = []
     for _ in range(9 if front else 34):
         a = rng.uniform(.15, .85) * np.pi if front else rng.uniform(-1, 1) * np.pi
@@ -621,7 +621,7 @@ def cloud(frame, age, front):
     order = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
     grid = np.tile(order.repeat(2, 0).repeat(2, 1), (h // 8 + 1, w // 8 + 1))[:h, :w] / 16
     image[grid < (age - .35) * 1.25] = 0
-    return image, -w // 2, -96, True
+    return image, -w // 2, -round(96 * size), True
 
 
 def stack(lower, upper):
