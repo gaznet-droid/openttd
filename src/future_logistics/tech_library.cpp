@@ -5,6 +5,7 @@
 /** @file tech_library.cpp Build and query the Future Logistics Tech Library. */
 #include "../stdafx.h"
 #include "tech_library.h"
+#include "../core/format.hpp"
 #include "../airport.h"
 #include "../articulated_vehicles.h"
 #include "../engine_base.h"

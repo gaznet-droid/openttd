@@ -15,7 +15,7 @@ all four against every vehicle loaded with the Future Logistics NewGRF.
 | Cost factor | 255, the maximum | Most expensive to buy: 522,949, against the Reusable Rocket's 512,695 |
 | Running cost factor | 255, the maximum | Highest running cost: 7,171 a year, against the Darwin 300's 7,115 |
 | Capacity | 500 passengers + 120 mail | Largest: the next is the Dinger 200 with 400 |
-| Speed / loading speed | 2000 km/h / 80 | Fastest vehicle, and loads its 500 quickly |
+| Speed / loading speed | 3000 mph / 80 | Gareth, 23 December 2026. As fast as the Reusable Rocket, and loads its 500 quickly |
 | Profit | from the above | In a simulated year, the two highest earners in the world were Starships (25.1 and 17.1 million); the best other vehicle, a Dinger 200, earned 14.3 million |
 
 Purchase and running cost factors are single bytes, so Starship cannot be made more expensive
@@ -26,13 +26,13 @@ match it.
 
 | Item | Property | Placeholder | Notes |
 |---|---|---|---|
-| Starship | introduction date | 1 Jan 2045 | Before the Future Logistics rocket (2050), as the first of the reusable rockets |
+| Starship | introduction date | 1 Jan 2035 | After the Future Logistics rocket (2025); a parameter makes it 2020 |
 | Starship | range | unlimited | |
 | Starship | refits | passengers, mail, express and armoured cargo | Like the Future Logistics rocket |
 | Starship | vehicle life / model life | 30 / 50 years | |
 | Starship | tier | `fl_tier/4` | One above nothing else yet; only ordering within the family |
-| Starship | flame | by flight phase: plume while launching and landing, flame in flight, none on the ground | Checked in game: see the README |
-| Starship Launch Site | available from | 2045 | |
+| Starship | flame | by flight phase: exhaust cloud on the mount while launching and landing, flame in flight, none on the ground | Checked in game: see the README |
+| Starship Launch Site | available from | 2035 | |
 | Starship Launch Site | layout | the handoff launch complex over a 5×4 layout, moving like a country airport | Starship launches and lands vertically on the launch mount |
 | Starship Launch Site | catchment / noise / maintenance | 6 / 25 / 80 | |
 | Rockets family | minimum market tier / markets | city / passengers, mail, freight | The same as the Future Logistics NewGRF declares |

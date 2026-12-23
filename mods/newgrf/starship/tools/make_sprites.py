@@ -1,233 +1,203 @@
 #!/usr/bin/env python3
-# GPL-2.0-only. Makes the Starship NewGRF's game sprites from the handoff art. Needs Pillow.
+# GPL-2.0-only. Makes the Starship NewGRF's game sprites from the handoff art. Needs Pillow and numpy.
 #
 #   python3 tools/make_sprites.py
 #
-# Rocket: the opaque core of each rocket image is cropped and scaled to game size. A rocket stands
-# upright, so the same sprite serves all eight directions. Besides the parked rocket there are three
-# flame frames for flight and three of flame and exhaust plume for launch and landing, drawn as the
-# helicopter's rotor so the game animates them while the engine runs.
-# Launch pad: the empty spaceport image is scaled to a 4x4 tile footprint and cut into one piece per
-# tile of the launch site's layout. Every pixel goes to exactly one tile, and each piece is its tile's
-# ground sprite (with concrete where the art does not reach), so nothing is drawn over anything else
-# and the pieces rebuild the image whatever order the tiles are drawn in. In OpenTTD's view a tile's x axis runs down and to the left
-# and its y axis down and to the right.
-import json
-import random
+# Rocket: a rocket stands upright, so the same sprite serves all eight directions. In the air it is drawn as the
+# helicopter's rotor, in layers: exhaust cloud, flame, rocket, and the front of the cloud. The game launches and lands
+# at three different spots, none of them the launch mount, so near the ground every layer is shifted onto the mount,
+# and the shift fades as the rocket climbs. The sprites and the parts of starship.nml that refer to them, between the
+# "Made by tools/make_sprites.py" marks, are written here with the tools of the Future Logistics NewGRF.
+# Launch pad: the empty spaceport image is scaled to be 4 tiles wide, with a tank yard along the back of it on the
+# rest of the 5x4 layout, and cut into one piece per tile, which is that tile's ground sprite. So nothing is drawn over
+# anything else, and the pieces rebuild the image whatever order the tiles are drawn in. In OpenTTD's view a tile's
+# x axis runs down and to the left and its y axis down and to the right.
+import re
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent.parent
 ART = HERE.parent / "future_logistics" / "art" / "originals"
 GFX = HERE / "gfx"
+sys.path.insert(0, str(HERE.parent / "future_logistics" / "tools"))
+from make_buildings import (GREEN_HALL, LYING_TANK, OFFICE, STEEL, TANKS, TILT_FROM, WHITE, Port, art_lamp, cloud, cut, dish,  # noqa: E402
+                            fence, flame, flying, moved, slabs, sphere_tank, van)
+from render3d import Scene, Sheet  # noqa: E402
 
 # Rocket body height at normal zoom, in pixels: standing on the launch mount, its top reaches the upper clamp
 # arm of the tower (measured in game).
-ROCKET_HEIGHT = 125
-TILE_W, TILE_H = 64, 32  # A tile's ground diamond at normal zoom.
-PAD_TILES = 4  # The art's footprint, in tiles each way.
-# The launch site's layout, in tiles along x and y, and where the art's footprint starts in it. The offset puts
-# the art's launch mount (measured in game: 0.6 and 11.9 sixteenths of a tile off the footprint's middle) at
-# (44, 38.5) sixteenths, between the country airport's helicopter take-off (44, 37) and landing (44, 40) spots.
-# The art's back edge then reaches a quarter of a tile past the layout's north-east side.
-LAYOUT_TILES = (5, 4)
-ART_OFFSET = (0.71, -0.24)
+ROCKET_HEIGHT = 116
+LAYOUT_TILES = (5, 4)  # The launch site's layout, in tiles along x and y.
+# The art's footprint is 4 tiles along y and about 3.4 along x, and shares the layout's south corner. Points in its pixels.
+ART_WEST, ART_SOUTH = (34, 890), (677, 1213)
+YARD = 25.6  # Width of the tank yard behind it, in sixteenths of a tile.
 ROTOR_Z_OFFSET = 5  # A helicopter's rotor is drawn this many pixels above its body (aircraft.h).
-# Where the lit rocket stands, relative to its position at the launch site's take-off spot, in pixels at normal
-# zoom (measured in game with the airport's ground grid drawn over a screenshot): the clamp opening on top of
-# the launch mount is this far right of and above the take-off spot. In flight the offset makes no difference.
-MOUNT_OFFSET = (30, -12)
+# Where the game launches and lands rockets at the launch site, in sixteenths of a tile (measured in game: launches are
+# at one of two spots, depending on the way from the stand), and the low four bits of y that tell them apart.
+SPOTS = {"launch_near": ((49, 27), 11), "launch_far": ((53, 23), 7), "landing": ((51.5, 40), 8)}
+MOUNT = (565, 700)  # The clamp opening on top of the launch mount, in thousandths of the art.
+FLIGHT_SHIFT = (25, -18)  # Pixels at normal zoom that a rocket in flight is shifted by, between those of the spots.
+STRAIGHT = 40  # Up to this height a rocket stays right above the mount; the shift has faded at TILT_FROM, where it tips over.
+FADE_STEPS = 9
+CLOUD_STEPS = 12  # The cloud stays on the mount, for 4 pixels of height each.
 
 
-def opaque_crop(image, threshold=200, alpha_floor=60):
-    """Crop to the solid part of an image and drop faint glow below alpha_floor."""
-    alpha = image.getchannel("A")
-    box = alpha.point(lambda a: 255 if a > threshold else 0).getbbox()
-    cropped = image.crop(box)
-    r, g, b, a = cropped.split()
-    a = a.point(lambda v: 0 if v < alpha_floor else v)
-    return Image.merge("RGBA", (r, g, b, a)), box
+def rocket_picture():
+    """The handoff art's rocket at 4x, foot at (0, 0)."""
+    art = Image.open(ART / "rocket_idle.png").convert("RGBA")
+    art = art.crop(art.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox())
+    pixels = np.asarray(art).copy()
+    pixels[..., 3] = np.where(pixels[..., 3] > 128, 255, 0)
+    size = round(art.width * ROCKET_HEIGHT * 4 / art.height), ROCKET_HEIGHT * 4
+    small = np.asarray(Image.fromarray(pixels).convert("RGBa").resize(size, Image.LANCZOS)).astype(float)
+    return small, -size[0] // 2, -size[1], False
 
 
-def drop_fringe(image, floor=24):
-    """Clear the near-transparent fringe that resizing leaves around an image."""
-    r, g, b, a = image.split()
-    return Image.merge("RGBA", (r, g, b, a.point(lambda v: 0 if v < floor else v)))
+def rocket_sprites(mount):
+    sheet, text = Sheet("starship"), []
+
+    def entry(identifier, sprites):
+        text.append((identifier, [sheet.add(sprite) for sprite in sprites]))
+
+    def rotor(sprites, shift):
+        """Rotor frames: blank when stopped, then the others. The rotor is drawn ROTOR_Z_OFFSET above the body."""
+        right, down = round(shift[0]), round(shift[1])
+        return [None] + [moved(sprite, -down - ROTOR_Z_OFFSET, right) for sprite in sprites]
+
+    body, size = rocket_picture(), 1.35
+    flames = [flame(frame, None, size) for frame in range(3)]
+    entry("starship_body", [moved(body, -2)] * 8)
+    entry("starship_hidden", [None] * 8)
+    entry("starship_no_flame", [None] * 4)
+    text.extend(flying("starship", entry, body, flames, -FLIGHT_SHIFT[1] - ROTOR_Z_OFFSET, FLIGHT_SHIFT[0]))
+    clouds = {(step, front): [cloud(f, step / (CLOUD_STEPS - 1), front, 1.7) for f in range(3)]
+              for step in range(CLOUD_STEPS) for front in (False, True)}
+    height = "(var[0x44, 8, 0xFF] - 1)"  # Above the ground; 1 on the ground.
+    for name, ((x, y), _) in SPOTS.items():
+        shift = np.array([mount[0] - (y - x) * 2, mount[1] - (x + y)])
+        tag = f"starship_{name}"
+        rows = {"back": [], "front": [], "burn": [], "body": [], "flame": []}
+        for step in range(CLOUD_STEPS):
+            for front, part in ((False, "back"), (True, "front")):
+                entry(f"{tag}_{part}_{step}", rotor([moved(c, -step * 4) for c in clouds[step, front]], shift))
+                rows[part].append(f"    {step}: {tag}_{part}_{step};")
+            if step < 9:
+                entry(f"{tag}_burn_{step}", rotor([flame(f, step * 4, size) for f in range(3)], shift))
+                rows["burn"].append(f"    {step}: {tag}_burn_{step};")
+        for step in range(FADE_STEPS):
+            faded = shift + (np.array(FLIGHT_SHIFT) - shift) * step / (FADE_STEPS - 1)
+            entry(f"{tag}_body_{step}", rotor([body], faded)[1:])
+            entry(f"{tag}_flame_{step}", rotor(flames, faded))
+            rows["body"].append(f"    {step}: {tag}_body_{step};")
+            rows["flame"].append(f"    {step}: {tag}_flame_{step};")
+        fade = f"max(0, {height} - {STRAIGHT}) / {(TILT_FROM - STRAIGHT) // (FADE_STEPS - 1)}"
+        for part, by, other in (("body", fade, f"{tag}_body_{FADE_STEPS - 1}"), ("flame", fade, f"{tag}_flame_{FADE_STEPS - 1}"),
+                                ("burn", f"{height} / 4", f"{tag}_flame"), ("back", f"{height} / 4", "starship_no_flame"),
+                                ("front", f"{height} / 4", "starship_no_flame")):
+            lines = "\n".join(rows[part])
+            text.append(f"switch (FEAT_AIRCRAFT, SELF, {tag}_{part}, {by}) {{\n{lines}\n    {other};\n}}")
+        text.append(f"switch (FEAT_AIRCRAFT, SELF, {tag}, getbits(extra_callback_info1, 8, 8)) {{\n"
+                    f"    0: {tag}_back;\n    1: {tag}_burn;\n    2: {tag}_body;\n    {tag}_front;\n}}")
+    lines = "\n".join(f"    {nibble}: starship_{name};" for name, (_, nibble) in SPOTS.items())
+    text.append("/* The spot follows from its place in the y direction. */\n"
+                f"switch (FEAT_AIRCRAFT, SELF, starship_launch_layers, var[0x9C, 0, 0x0F]) {{\n{lines}\n    starship_landing;\n}}")
+    write("rocket", sheet, text)
 
 
-def body_width(core):
-    """Median width of the solid part of the rocket's upper half, which is all body."""
-    alpha = core.getchannel("A")
-    widths = []
-    for y in range(core.height // 8, core.height // 2):
-        row = [x for x in range(core.width) if alpha.getpixel((x, y)) > 200]
-        if row:
-            widths.append(row[-1] - row[0] + 1)
-    return sorted(widths)[len(widths) // 2]
+def write(section, sheet, text):
+    """Save the sprites and replace a section of starship.nml."""
+    sheet.save(GFX)
+    made = "\n".join(sheet.nml(*part) if isinstance(part, tuple) else part for part in text)
+    path = HERE / "starship.nml"
+    source, count = re.subn(rf"(/\* Made by tools/make_sprites\.py: {section} \*/\n).*?(/\* End of {section} \*/)",
+                            lambda m: m[1] + made + "\n" + m[2], path.read_text(), flags=re.S)
+    assert count == 1
+    path.write_text(source)
 
 
-def flame_start(core):
-    """Row where the powered rocket's flame starts: the first row from the top that is mostly orange."""
-    pixels = core.load()
-    for y in range(core.height // 2, core.height):
-        warm = sum(1 for x in range(core.width) if pixels[x, y][3] > 200 and pixels[x, y][0] > 200 and pixels[x, y][2] < 120)
-        solid = sum(1 for x in range(core.width) if pixels[x, y][3] > 200)
-        if solid and warm * 2 > solid:
-            return y
-    return core.height * 9 // 10
+def tank_yard():
+    """The back of the layout, x from 0 to YARD: propellant tanks, a tracking dish, an office and a fence."""
+    port = Port(*LAYOUT_TILES)
+    s = Scene()
+    slabs(s, 0, 0, YARD + 2, 64, (142, 139, 132), seed=5)
+    s.rect(19.6, 1, 24.4, 63, .1, (70, 72, 77), texture=6)
+    for y in range(3, 62, 4):
+        s.rect(21.8, y, 22.2, y + 2, .14, WHITE)
+    fence(s, YARD / 16, 4, gaps=(("y", YARD - .5, 0, 64),))
+    port.paint_scene(s)
+    s = Scene()
+    for y in (6, 13, 20, 27):
+        sphere_tank(s, 5, y)
+    s.line((8.4, 3, 1.5), (8.4, 30, 1.5), .55, STEEL)
+    dish(s, 13.6, 7)
+    van(s, 20, 37, WHITE)
+    van(s, 22, 15, (246, 194, 40))
+    port.paint_scene(s)
+    for y in (38, 45):
+        port.paint_cut(cut(*TANKS, .15), 7.6, y)
+    for y in (17, 22, 27, 32):
+        port.paint_cut(cut(*LYING_TANK, .125), 15.6, y)
+    port.paint_cut(cut(*GREEN_HALL, .165), 16, 45)
+    port.paint_cut(cut(*OFFICE, .165), 14.6, 61.6)
+    s = Scene()
+    for y in (13, 34, 48):
+        art_lamp(s, 18.4, y)
+    port.paint_scene(s)
+    return port
 
 
-def save_rocket(info, name, sprite, zoom, base):
-    """Save one rocket frame; base is the row of the rocket's foot, which sits on the vehicle's position."""
-    sprite.save(GFX / f"{name}_{zoom}x.png")
-    info[f"{name}_{zoom}x"] = {"width": sprite.width, "height": sprite.height, "xrel": -(sprite.width // 2), "yrel": -base}
-
-
-def plume(width, height, frame, zoom):
-    """An exhaust plume: soft grey puffs spreading below the flame. Different for each frame."""
-    image = Image.new("RGBA", (width, height))
-    draw = ImageDraw.Draw(image)
-    rng = random.Random(frame)
-    for _ in range(14):
-        y = rng.uniform(0.15, 0.95) * height
-        spread = (y / height) * width * 0.45
-        x = width / 2 + rng.uniform(-spread, spread)
-        r = rng.uniform(1.5, 3.5) * zoom * (ROCKET_HEIGHT / 44) * (0.6 + y / height)
-        shade = rng.randint(190, 240)
-        draw.ellipse((x - r, y - r * 0.7, x + r, y + r * 0.7), fill=(shade, shade, shade, rng.randint(150, 220)))
-    return image.filter(ImageFilter.GaussianBlur(0.6 * zoom * ROCKET_HEIGHT / 44))
-
-
-def rocket_sprites(info):
-    idle = Image.open(ART / "rocket_idle.png").convert("RGBA")
-    powered = Image.open(ART / "rocket_powered.png").convert("RGBA")
-    idle_core, idle_box = opaque_crop(idle)
-    powered_core, powered_box = opaque_crop(powered)
-    # The two images are drawn at different scales, so each gets its own: the idle rocket is scaled to
-    # ROCKET_HEIGHT, and the powered one so its body is as wide as the idle rocket's.
-    scale = ROCKET_HEIGHT / idle_core.height
-    powered_scale = scale * body_width(idle_core) / body_width(powered_core)
-    for zoom in (1, 2):
-        w = max(2, round(idle_core.width * scale * zoom))
-        h = max(2, round(idle_core.height * scale * zoom))
-        # The body: the rocket's foot is two pixels (at normal zoom) below the vehicle's position.
-        body = drop_fringe(idle_core.resize((w, h), Image.LANCZOS))
-        save_rocket(info, "rocket_idle", body, zoom, h - 2 * zoom)
-        pw = max(2, round(powered_core.width * powered_scale * zoom))
-        ph = max(2, round(powered_core.height * powered_scale * zoom))
-        lit = drop_fringe(powered_core.resize((pw, ph), Image.LANCZOS))
-        flame = lit.crop((0, round(flame_start(powered_core) * powered_scale * zoom), pw, ph))
-        # The rocket with its engines lit is drawn as the helicopter's rotor, which the game draws ROTOR_Z_OFFSET
-        # above the body and redraws every tick while the engine runs (the body is only redrawn when it moves).
-        flames, plumes = [], []
-        for frame, stretch in enumerate((0.8, 1.0, 1.25)):
-            fh = max(1, round(flame.height * stretch))
-            stretched = flame.resize((pw, fh), Image.LANCZOS)
-            # Flight: the rocket over its flame, which flickers by changing length.
-            flames.append(lit_rocket(body, stretched, None, zoom))
-            # Launch and landing: the rocket over its flame and a spreading exhaust plume, which grows with the rocket.
-            cloud_w, cloud_h = round(26 * zoom * ROCKET_HEIGHT / 44), round(18 * zoom * ROCKET_HEIGHT / 44)
-            plumes.append(lit_rocket(body, stretched, plume(cloud_w, fh + cloud_h, frame, zoom), zoom))
-        save_rotor_strip(info, "flame", flames, zoom)
-        save_rotor_strip(info, "plume", plumes, zoom)
-
-
-def lit_rocket(body, flame, cloud, zoom):
-    """The rocket body over its flame, and an exhaust cloud under the flame if given, with rotor offsets."""
-    width = max(body.width, flame.width, cloud.width if cloud else 0)
-    foot = body.height - zoom
-    height = max(foot + flame.height, foot + (cloud.height if cloud else 0))
-    image = Image.new("RGBA", (width, height))
-    if cloud:
-        image.alpha_composite(cloud, ((width - cloud.width) // 2, foot))
-    image.alpha_composite(flame, ((width - flame.width) // 2, foot))
-    image.alpha_composite(body, ((width - body.width) // 2, 0))
-    # The body's top is (body height - 2) pixels above the vehicle's position at normal zoom, moved to the launch
-    # mount's clamp; the rotor is drawn ROTOR_Z_OFFSET pixels higher than the body, so its sprite starts that
-    # much lower relative to it.
-    return (image, -(width // 2) + MOUNT_OFFSET[0] * zoom,
-            -(body.height - 2 * zoom) + MOUNT_OFFSET[1] * zoom + ROTOR_Z_OFFSET * zoom)
-
-
-def save_rotor_strip(info, name, frames, zoom):
-    """Save rotor frames side by side: a blank sprite for the stopped rotor (position 0), then one per turning position."""
-    blank = (Image.new("RGBA", (1, 1)), 0, 0)
-    frames = [blank] + frames
-    strip = Image.new("RGBA", (sum(f[0].width + 1 for f in frames), max(f[0].height for f in frames)))
-    boxes, x = [], 0
-    for image, xrel, yrel in frames:
-        strip.alpha_composite(image, (x, 0))
-        boxes.append([x, 0, image.width, image.height, xrel, yrel])
-        x += image.width + 1
-    strip.save(GFX / f"{name}_strip_{zoom}x.png")
-    info[f"{name}_strip_{zoom}x"] = boxes
-
-
-CONCRETE = (126, 126, 122, 255)  # Fill for the parts of the layout the art does not reach.
-
-
-def pad_tiles(info):
+def launch_site():
+    """Returns the place of the launch mount relative to the layout's north corner, in pixels at normal zoom."""
+    port = tank_yard()
+    room = 1000  # Above the ground picture, for the tower.
+    canvas = np.zeros((port.ground.shape[0] + room, port.ground.shape[1], 4))
+    canvas[room:] = port.ground
+    north_x, north_y = port.left, port.top + room
     art = Image.open(ART / "spaceport_empty.webp").convert("RGBA")
-    art = art.crop(art.getchannel("A").getbbox())
-    for zoom in (1, 2):
-        tw, th = TILE_W * zoom, TILE_H * zoom
-        width = tw * PAD_TILES
-        height = round(art.height * width / art.width)
-        image = drop_fringe(art.resize((width, height), Image.LANCZOS))
-        r, g, b, a = image.split()
-        image = Image.merge("RGBA", (r, g, b, a.point(lambda v: 255 if v >= 96 else 0)))
-        # The art's footprint: its south corner is the image's bottom centre, so its north corner is width / 2 above.
-        # The layout's north corner is ART_OFFSET tiles back from that along x (up and to the right on screen)
-        # and y (up and to the left), snapped to whole pixels so every piece's offsets are exact.
-        art_x, art_y = width / 2, height - th * PAD_TILES
-        north_x = round(art_x + (ART_OFFSET[0] - ART_OFFSET[1]) * tw / 2)
-        north_y = round(art_y - (ART_OFFSET[0] + ART_OFFSET[1]) * th / 2)
-        # A canvas holding both the art and the layout's whole ground, so uncovered ground can be filled.
-        lw, lh = LAYOUT_TILES
-        left = min(0, north_x - lh * tw // 2)
-        top = min(0, north_y)
-        right = max(width, north_x + lw * tw // 2)
-        bottom = max(height, north_y + (lw + lh) * th // 2)
-        canvas = Image.new("RGBA", (right - left, bottom - top))
-        canvas.alpha_composite(image, (-left, -top))
-        north_x, north_y = north_x - left, north_y - top
-        source = canvas.load()
-        tiles = [(x, y) for x in range(lw) for y in range(lh)]
-        pieces = {key: Image.new("RGBA", canvas.size) for key in tiles}
-        targets = {key: piece.load() for key, piece in pieces.items()}
-        for py in range(canvas.height):
-            for px in range(canvas.width):
-                # Ground position the pixel would have if it lay on the ground, in tiles from the layout's north corner.
-                # u runs down and to the right (the y axis), v down and to the left (the x axis).
-                sx, sy = (px + 0.5 - north_x) / (tw / 2), (py + 0.5 - north_y) / (th / 2)
-                u, v = (sy + sx) / 2, (sy - sx) / 2
-                on_ground = 0 <= v < lw and 0 <= u < lh
-                if source[px, py][3] == 0 and not on_ground:
-                    continue
-                tx = min(lw - 1, max(0, int(v // 1)))
-                ty = min(lh - 1, max(0, int(u // 1)))
-                # Each piece is its tile's ground sprite: the art where there is art, concrete on the rest of the tile.
-                targets[(tx, ty)][px, py] = source[px, py] if source[px, py][3] else CONCRETE
-        for (x, y), piece in pieces.items():
-            box = piece.getbbox()
-            name = f"pad_{x}_{y}_{zoom}x"
-            piece = piece.crop(box)
-            piece.save(GFX / f"{name}.png")
-            # Offsets from the tile's own north corner, which is (y - x) * tw / 2 across and (x + y) * th / 2 down
-            # from the layout's north corner.
-            tile_x = north_x + (y - x) * tw // 2
-            tile_y = north_y + (x + y) * th // 2
-            info[name] = {"width": piece.width, "height": piece.height, "xrel": box[0] - tile_x, "yrel": box[1] - tile_y}
+    scale = LAYOUT_TILES[1] * 128 / (ART_SOUTH[0] - ART_WEST[0])  # To pixels at 4x.
+    size = round(art.width * scale), round(art.height * scale)
+    pixels = np.asarray(art.convert("RGBa").resize(size, Image.LANCZOS)).astype(float)
+    left = north_x + (LAYOUT_TILES[1] - LAYOUT_TILES[0]) * 128 - round(ART_SOUTH[0] * scale)
+    top = north_y + sum(LAYOUT_TILES) * 64 - round(ART_SOUTH[1] * scale)
+    y0 = max(0, -top)
+    part = canvas[top + y0:top + size[1], left:left + size[0]]
+    pixels = pixels[y0:y0 + part.shape[0], :part.shape[1]]
+    part[:] = pixels + part * (1 - pixels[..., 3:] / 255)
+    mount = ((MOUNT[0] / 1000 * size[0] + left - north_x) / 4, (MOUNT[1] / 1000 * size[0] + top - north_y) / 4)
+
+    # Where each pixel would be if it lay on the ground, in tiles. What is above the back edges goes with the back row.
+    yy, xx = np.mgrid[0:canvas.shape[0], 0:canvas.shape[1]]
+    sx, sy = (xx + .5 - north_x) / 128, (yy + .5 - north_y) / 64
+    rim = .04  # Neighbours draw the same rim, so that no gap shows between them.
+    sheet, text, layout = Sheet("launch_site"), [], []
+    for y in range(LAYOUT_TILES[1]):
+        for x in range(LAYOUT_TILES[0]):
+            keep = np.ones(sx.shape, bool)
+            for at, tile, last in (((sy - sx) / 2, x, LAYOUT_TILES[0] - 1), ((sy + sx) / 2, y, LAYOUT_TILES[1] - 1)):
+                keep &= (at >= tile - rim) | (tile == 0)
+                keep &= (at <= tile + 1 + rim) | (tile == last)
+            sprite = canvas * keep[..., None], -north_x - (y - x) * 128, -north_y - (x + y) * 64, True
+            text.append((f"pad_{x}_{y}_sprite", [sheet.add(sprite)]))
+            text.append(f"spritelayout pad_layout_{x}_{y} {{\n    ground {{ sprite: pad_{x}_{y}_sprite(0); }}\n}}\n"
+                        f"item(FEAT_AIRPORTTILES, pad_tile_{x}_{y}, {y * LAYOUT_TILES[0] + x}) {{\n"
+                        f"    property {{ substitute: 0; }}\n    graphics {{ default: pad_layout_{x}_{y}; }}\n}}")
+            layout.append(f"    {x}, {y}: pad_tile_{x}_{y};")
+    # The picture in the build window, at half size.
+    h, w = canvas.shape[0] // 8 * 8, canvas.shape[1] // 8 * 8
+    text.append(("launch_site_preview", [sheet.add((canvas[:h, :w].reshape(h // 2, 2, w // 2, 2, 4).mean((1, 3)), 0, 0, True))]))
+    text.append("tilelayout starship_pad_layout {\n    rotation: DIRECTION_NORTH;\n" + "\n".join(layout) + "\n}")
+    write("launch site", sheet, text)
+    return mount
 
 
 def main():
     GFX.mkdir(exist_ok=True)
-    info = {}
-    rocket_sprites(info)
-    pad_tiles(info)
-    (GFX / "sprites.json").write_text(json.dumps(info, indent=1, sort_keys=True) + "\n")
-    print(f"Wrote {len(info)} sprites to {GFX}")
+    mount = launch_site()
+    print("Launch mount at", [round(v, 1) for v in mount])
+    rocket_sprites(mount)
 
 
 if __name__ == "__main__":

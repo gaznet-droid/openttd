@@ -15,8 +15,22 @@ grf {
     grfid: "FL\01\02";
     name: string(STR_GRF_NAME);
     desc: string(STR_GRF_DESC);
-    version: 1;
-    min_compatible_version: 1;
+    version: 4;
+    min_compatible_version: 2;
+    param {
+        arrival {
+            type: int;
+            name: string(STR_PARAM_ARRIVAL);
+            desc: string(STR_PARAM_ARRIVAL_DESC);
+            min_value: 0;
+            max_value: 1;
+            def_value: 0;
+            names: {
+                0: string(STR_PARAM_ARRIVAL_STAGED);
+                1: string(STR_PARAM_ARRIVAL_ALL);
+            };
+        }
+    }
 }
 
 cargotable {
@@ -54,99 +68,3421 @@ item(FEAT_BADGES, family_rocket, 0) { property { label: "fl_family/rocket"; name
 /* Starship. A helicopter-type aircraft, so it launches straight up from the pad and lands straight down onto it,
  * as a reusable rocket does. The rocket is the same upright sprite in every direction, tall enough to reach the
  * launch tower's upper clamp. */
-spriteset(starship_body, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/rocket_idle_1x.png") {
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
-    [0, 0, 19, 125, -9, -123]
+/* Made by tools/make_sprites.py: rocket */
+spriteset(starship_body, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
+    [0, 0, 18, 116, -9, -114]
 }
-alternative_sprites(starship_body, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/rocket_idle_2x.png") {
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
-    [0, 0, 38, 250, -19, -246]
+alternative_sprites(starship_body, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
+    [0, 0, 36, 232, -18, -228]
 }
+alternative_sprites(starship_body, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+    [0, 0, 72, 464, -36, -456]
+}
+spriteset(starship_hidden, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [19, 0, 1, 1, 0, 0]
+    [21, 0, 1, 1, 0, 0]
+    [23, 0, 1, 1, 0, 0]
+    [25, 0, 1, 1, 0, 0]
+    [27, 0, 1, 1, 0, 0]
+    [29, 0, 1, 1, 0, 0]
+    [31, 0, 1, 1, 0, 0]
+    [33, 0, 1, 1, 0, 0]
+}
+alternative_sprites(starship_hidden, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [38, 0, 2, 2, 0, 0]
+    [42, 0, 2, 2, 0, 0]
+    [46, 0, 2, 2, 0, 0]
+    [50, 0, 2, 2, 0, 0]
+    [54, 0, 2, 2, 0, 0]
+    [58, 0, 2, 2, 0, 0]
+    [62, 0, 2, 2, 0, 0]
+    [66, 0, 2, 2, 0, 0]
+}
+alternative_sprites(starship_hidden, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [76, 0, 4, 4, 0, 0]
+    [84, 0, 4, 4, 0, 0]
+    [92, 0, 4, 4, 0, 0]
+    [100, 0, 4, 4, 0, 0]
+    [108, 0, 4, 4, 0, 0]
+    [116, 0, 4, 4, 0, 0]
+    [124, 0, 4, 4, 0, 0]
+    [132, 0, 4, 4, 0, 0]
+}
+spriteset(starship_no_flame, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [35, 0, 1, 1, 0, 0]
+    [37, 0, 1, 1, 0, 0]
+    [39, 0, 1, 1, 0, 0]
+    [41, 0, 1, 1, 0, 0]
+}
+alternative_sprites(starship_no_flame, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [70, 0, 2, 2, 0, 0]
+    [74, 0, 2, 2, 0, 0]
+    [78, 0, 2, 2, 0, 0]
+    [82, 0, 2, 2, 0, 0]
+}
+alternative_sprites(starship_no_flame, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [140, 0, 4, 4, 0, 0]
+    [148, 0, 4, 4, 0, 0]
+    [156, 0, 4, 4, 0, 0]
+    [164, 0, 4, 4, 0, 0]
+}
+spriteset(starship_level_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [43, 0, 1, 1, 0, 0]
+    [45, 0, 18, 84, 16, -105]
+    [64, 0, 20, 88, 15, -105]
+    [85, 0, 18, 86, 16, -105]
+}
+alternative_sprites(starship_level_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [86, 0, 2, 2, 0, 0]
+    [90, 0, 36, 168, 32, -210]
+    [128, 0, 40, 176, 30, -210]
+    [170, 0, 36, 172, 32, -210]
+}
+alternative_sprites(starship_level_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [172, 0, 4, 4, 0, 0]
+    [180, 0, 72, 336, 64, -420]
+    [256, 0, 80, 352, 60, -420]
+    [340, 0, 72, 344, 64, -420]
+}
+spriteset(starship_tilt_0_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [104, 0, 18, 162, 16, -136]
+}
+alternative_sprites(starship_tilt_0_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [208, 0, 36, 324, 32, -272]
+}
+alternative_sprites(starship_tilt_0_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [416, 0, 72, 648, 64, -544]
+}
+spriteset(starship_tilt_1_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [123, 0, 18, 168, 16, -139]
+}
+alternative_sprites(starship_tilt_1_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [246, 0, 36, 336, 32, -278]
+}
+alternative_sprites(starship_tilt_1_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [492, 0, 72, 672, 64, -556]
+}
+spriteset(starship_tilt_2_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [142, 0, 18, 162, 16, -136]
+}
+alternative_sprites(starship_tilt_2_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [284, 0, 36, 324, 32, -272]
+}
+alternative_sprites(starship_tilt_2_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [568, 0, 72, 648, 64, -544]
+}
+spriteset(starship_tilt_3_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [161, 0, 18, 145, 16, -129]
+}
+alternative_sprites(starship_tilt_3_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [322, 0, 36, 290, 32, -258]
+}
+alternative_sprites(starship_tilt_3_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [644, 0, 72, 580, 64, -516]
+}
+spriteset(starship_tilt_4_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [180, 0, 18, 119, 16, -119]
+}
+alternative_sprites(starship_tilt_4_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [360, 0, 36, 238, 32, -238]
+}
+alternative_sprites(starship_tilt_4_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [720, 0, 72, 476, 64, -476]
+}
+spriteset(starship_level_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [199, 0, 1, 1, 0, 0]
+    [201, 0, 119, 62, -46, -97]
+    [321, 0, 125, 65, -52, -97]
+    [0, 169, 122, 64, -49, -97]
+}
+alternative_sprites(starship_level_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [398, 0, 2, 2, 0, 0]
+    [402, 0, 238, 124, -92, -194]
+    [642, 0, 250, 130, -104, -194]
+    [0, 338, 244, 128, -98, -194]
+}
+alternative_sprites(starship_level_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [796, 0, 4, 4, 0, 0]
+    [804, 0, 476, 248, -184, -388]
+    [1284, 0, 500, 260, -208, -388]
+    [0, 676, 488, 256, -196, -388]
+}
+spriteset(starship_tilt_0_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [123, 169, 41, 156, 2, -134]
+}
+alternative_sprites(starship_tilt_0_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [246, 338, 82, 312, 4, -268]
+}
+alternative_sprites(starship_tilt_0_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [492, 676, 164, 624, 8, -536]
+}
+spriteset(starship_tilt_1_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [165, 169, 63, 156, -11, -134]
+}
+alternative_sprites(starship_tilt_1_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [330, 338, 126, 312, -22, -268]
+}
+alternative_sprites(starship_tilt_1_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [660, 676, 252, 624, -44, -536]
+}
+spriteset(starship_tilt_2_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [229, 169, 86, 145, -26, -129]
+}
+alternative_sprites(starship_tilt_2_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [458, 338, 172, 290, -52, -258]
+}
+alternative_sprites(starship_tilt_2_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [916, 676, 344, 580, -104, -516]
+}
+spriteset(starship_tilt_3_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [316, 169, 104, 124, -37, -121]
+}
+alternative_sprites(starship_tilt_3_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [632, 338, 208, 248, -74, -242]
+}
+alternative_sprites(starship_tilt_3_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1264, 676, 416, 496, -148, -484]
+}
+spriteset(starship_tilt_4_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 326, 116, 96, -44, -110]
+}
+alternative_sprites(starship_tilt_4_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 652, 232, 192, -88, -220]
+}
+alternative_sprites(starship_tilt_4_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 1304, 464, 384, -176, -440]
+}
+spriteset(starship_level_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [117, 326, 1, 1, 0, 0]
+    [119, 326, 168, 18, -75, -80]
+    [288, 326, 175, 20, -83, -81]
+    [0, 423, 171, 18, -79, -80]
+}
+alternative_sprites(starship_level_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [234, 652, 2, 2, 0, 0]
+    [238, 652, 336, 36, -150, -160]
+    [576, 652, 350, 40, -166, -162]
+    [0, 846, 342, 36, -158, -160]
+}
+alternative_sprites(starship_level_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [468, 1304, 4, 4, 0, 0]
+    [476, 1304, 672, 72, -300, -320]
+    [1152, 1304, 700, 80, -332, -324]
+    [0, 1692, 684, 72, -316, -320]
+}
+spriteset(starship_tilt_0_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [172, 423, 51, 141, -4, -128]
+}
+alternative_sprites(starship_tilt_0_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [344, 846, 102, 282, -8, -256]
+}
+alternative_sprites(starship_tilt_0_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [688, 1692, 204, 564, -16, -512]
+}
+spriteset(starship_tilt_1_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [224, 423, 86, 126, -26, -122]
+}
+alternative_sprites(starship_tilt_1_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [448, 846, 172, 252, -52, -244]
+}
+alternative_sprites(starship_tilt_1_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [896, 1692, 344, 504, -104, -488]
+}
+spriteset(starship_tilt_2_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [311, 423, 119, 104, -46, -113]
+}
+alternative_sprites(starship_tilt_2_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [622, 846, 238, 208, -92, -226]
+}
+alternative_sprites(starship_tilt_2_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1244, 1692, 476, 416, -184, -452]
+}
+spriteset(starship_tilt_3_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 565, 146, 75, -62, -102]
+}
+alternative_sprites(starship_tilt_3_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 1130, 292, 150, -124, -204]
+}
+alternative_sprites(starship_tilt_3_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 2260, 584, 300, -248, -408]
+}
+spriteset(starship_tilt_4_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [147, 565, 162, 46, -72, -91]
+}
+alternative_sprites(starship_tilt_4_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [294, 1130, 324, 92, -144, -182]
+}
+alternative_sprites(starship_tilt_4_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [588, 2260, 648, 184, -288, -364]
+}
+spriteset(starship_level_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [310, 565, 1, 1, 0, 0]
+    [312, 565, 119, 63, -46, -107]
+    [0, 641, 124, 66, -51, -110]
+    [125, 641, 122, 64, -49, -108]
+}
+alternative_sprites(starship_level_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [620, 1130, 2, 2, 0, 0]
+    [624, 1130, 238, 126, -92, -214]
+    [0, 1282, 248, 132, -102, -220]
+    [250, 1282, 244, 128, -98, -216]
+}
+alternative_sprites(starship_level_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1240, 2260, 4, 4, 0, 0]
+    [1248, 2260, 476, 252, -184, -428]
+    [0, 2564, 496, 264, -204, -440]
+    [500, 2564, 488, 256, -196, -432]
+}
+spriteset(starship_tilt_0_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [248, 641, 41, 125, 2, -121]
+}
+alternative_sprites(starship_tilt_0_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [496, 1282, 82, 250, 4, -242]
+}
+alternative_sprites(starship_tilt_0_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [992, 2564, 164, 500, 8, -484]
+}
+spriteset(starship_tilt_1_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [290, 641, 62, 97, -11, -110]
+}
+alternative_sprites(starship_tilt_1_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [580, 1282, 124, 194, -22, -220]
+}
+alternative_sprites(starship_tilt_1_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1160, 2564, 248, 388, -44, -440]
+}
+spriteset(starship_tilt_2_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [353, 641, 85, 64, -26, -98]
+}
+alternative_sprites(starship_tilt_2_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [706, 1282, 170, 128, -52, -196]
+}
+alternative_sprites(starship_tilt_2_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1412, 2564, 340, 256, -104, -392]
+}
+spriteset(starship_tilt_3_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 767, 104, 34, -37, -86]
+}
+alternative_sprites(starship_tilt_3_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 1534, 208, 68, -74, -172]
+}
+alternative_sprites(starship_tilt_3_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 3068, 416, 136, -148, -344]
+}
+spriteset(starship_tilt_4_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [105, 767, 115, 33, -44, -89]
+}
+alternative_sprites(starship_tilt_4_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [210, 1534, 230, 66, -88, -178]
+}
+alternative_sprites(starship_tilt_4_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [420, 3068, 460, 132, -176, -356]
+}
+spriteset(starship_level_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [221, 767, 1, 1, 0, 0]
+    [223, 767, 18, 84, 16, -121]
+    [242, 767, 20, 88, 15, -125]
+    [263, 767, 18, 86, 16, -123]
+}
+alternative_sprites(starship_level_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [442, 1534, 2, 2, 0, 0]
+    [446, 1534, 36, 168, 32, -242]
+    [484, 1534, 40, 176, 30, -250]
+    [526, 1534, 36, 172, 32, -246]
+}
+alternative_sprites(starship_level_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [884, 3068, 4, 4, 0, 0]
+    [892, 3068, 72, 336, 64, -484]
+    [968, 3068, 80, 352, 60, -500]
+    [1052, 3068, 72, 344, 64, -492]
+}
+spriteset(starship_tilt_0_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [282, 767, 18, 119, 16, -119]
+}
+alternative_sprites(starship_tilt_0_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [564, 1534, 36, 238, 32, -238]
+}
+alternative_sprites(starship_tilt_0_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1128, 3068, 72, 476, 64, -476]
+}
+spriteset(starship_tilt_1_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [301, 767, 18, 84, 16, -105]
+}
+alternative_sprites(starship_tilt_1_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [602, 1534, 36, 168, 32, -210]
+}
+alternative_sprites(starship_tilt_1_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1204, 3068, 72, 336, 64, -420]
+}
+spriteset(starship_tilt_2_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [320, 767, 18, 44, 16, -89]
+}
+alternative_sprites(starship_tilt_2_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [640, 1534, 36, 88, 32, -178]
+}
+alternative_sprites(starship_tilt_2_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1280, 3068, 72, 176, 64, -356]
+}
+spriteset(starship_tilt_3_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [339, 767, 18, 2, 16, -72]
+}
+alternative_sprites(starship_tilt_3_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [678, 1534, 36, 4, 32, -144]
+}
+alternative_sprites(starship_tilt_3_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1356, 3068, 72, 8, 64, -288]
+}
+spriteset(starship_tilt_4_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [358, 767, 18, 44, 16, -97]
+}
+alternative_sprites(starship_tilt_4_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [716, 1534, 36, 88, 32, -194]
+}
+alternative_sprites(starship_tilt_4_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1432, 3068, 72, 176, 64, -388]
+}
+spriteset(starship_level_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [377, 767, 1, 1, 0, 0]
+    [379, 767, 119, 63, -23, -107]
+    [0, 887, 124, 66, -23, -110]
+    [125, 887, 122, 64, -23, -108]
+}
+alternative_sprites(starship_level_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [754, 1534, 2, 2, 0, 0]
+    [758, 1534, 238, 126, -46, -214]
+    [0, 1774, 248, 132, -46, -220]
+    [250, 1774, 244, 128, -46, -216]
+}
+alternative_sprites(starship_level_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1508, 3068, 4, 4, 0, 0]
+    [1516, 3068, 476, 252, -92, -428]
+    [0, 3548, 496, 264, -92, -440]
+    [500, 3548, 488, 256, -92, -432]
+}
+spriteset(starship_tilt_0_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [248, 887, 41, 125, 7, -121]
+}
+alternative_sprites(starship_tilt_0_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [496, 1774, 82, 250, 14, -242]
+}
+alternative_sprites(starship_tilt_0_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [992, 3548, 164, 500, 28, -484]
+}
+spriteset(starship_tilt_1_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [290, 887, 62, 97, -1, -110]
+}
+alternative_sprites(starship_tilt_1_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [580, 1774, 124, 194, -2, -220]
+}
+alternative_sprites(starship_tilt_1_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1160, 3548, 248, 388, -4, -440]
+}
+spriteset(starship_tilt_2_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [353, 887, 85, 64, -9, -98]
+}
+alternative_sprites(starship_tilt_2_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [706, 1774, 170, 128, -18, -196]
+}
+alternative_sprites(starship_tilt_2_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1412, 3548, 340, 256, -36, -392]
+}
+spriteset(starship_tilt_3_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 1013, 104, 34, -17, -86]
+}
+alternative_sprites(starship_tilt_3_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 2026, 208, 68, -34, -172]
+}
+alternative_sprites(starship_tilt_3_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 4052, 416, 136, -68, -344]
+}
+spriteset(starship_tilt_4_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [105, 1013, 115, 33, -21, -89]
+}
+alternative_sprites(starship_tilt_4_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [210, 2026, 230, 66, -42, -178]
+}
+alternative_sprites(starship_tilt_4_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [420, 4052, 460, 132, -84, -356]
+}
+spriteset(starship_level_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [221, 1013, 1, 1, 0, 0]
+    [223, 1013, 168, 18, -43, -80]
+    [0, 1048, 175, 20, -42, -81]
+    [176, 1048, 171, 18, -42, -80]
+}
+alternative_sprites(starship_level_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [442, 2026, 2, 2, 0, 0]
+    [446, 2026, 336, 36, -86, -160]
+    [0, 2096, 350, 40, -84, -162]
+    [352, 2096, 342, 36, -84, -160]
+}
+alternative_sprites(starship_level_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [884, 4052, 4, 4, 0, 0]
+    [892, 4052, 672, 72, -172, -320]
+    [0, 4192, 700, 80, -168, -324]
+    [704, 4192, 684, 72, -168, -320]
+}
+spriteset(starship_tilt_0_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [348, 1048, 51, 141, 3, -128]
+}
+alternative_sprites(starship_tilt_0_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [696, 2096, 102, 282, 6, -256]
+}
+alternative_sprites(starship_tilt_0_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1392, 4192, 204, 564, 12, -512]
+}
+spriteset(starship_tilt_1_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [400, 1048, 86, 126, -10, -122]
+}
+alternative_sprites(starship_tilt_1_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [800, 2096, 172, 252, -20, -244]
+}
+alternative_sprites(starship_tilt_1_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1600, 4192, 344, 504, -40, -488]
+}
+spriteset(starship_tilt_2_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 1190, 119, 104, -23, -113]
+}
+alternative_sprites(starship_tilt_2_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 2380, 238, 208, -46, -226]
+}
+alternative_sprites(starship_tilt_2_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 4760, 476, 416, -92, -452]
+}
+spriteset(starship_tilt_3_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [120, 1190, 146, 75, -34, -102]
+}
+alternative_sprites(starship_tilt_3_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [240, 2380, 292, 150, -68, -204]
+}
+alternative_sprites(starship_tilt_3_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [480, 4760, 584, 300, -136, -408]
+}
+spriteset(starship_tilt_4_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [267, 1190, 162, 46, -40, -91]
+}
+alternative_sprites(starship_tilt_4_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [534, 2380, 324, 92, -80, -182]
+}
+alternative_sprites(starship_tilt_4_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1068, 4760, 648, 184, -160, -364]
+}
+spriteset(starship_level_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [430, 1190, 1, 1, 0, 0]
+    [0, 1295, 119, 62, -23, -97]
+    [120, 1295, 125, 65, -23, -97]
+    [246, 1295, 122, 64, -23, -97]
+}
+alternative_sprites(starship_level_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [860, 2380, 2, 2, 0, 0]
+    [0, 2590, 238, 124, -46, -194]
+    [240, 2590, 250, 130, -46, -194]
+    [492, 2590, 244, 128, -46, -194]
+}
+alternative_sprites(starship_level_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1720, 4760, 4, 4, 0, 0]
+    [0, 5180, 476, 248, -92, -388]
+    [480, 5180, 500, 260, -92, -388]
+    [984, 5180, 488, 256, -92, -388]
+}
+spriteset(starship_tilt_0_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [369, 1295, 41, 156, 7, -134]
+}
+alternative_sprites(starship_tilt_0_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [738, 2590, 82, 312, 14, -268]
+}
+alternative_sprites(starship_tilt_0_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1476, 5180, 164, 624, 28, -536]
+}
+spriteset(starship_tilt_1_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [411, 1295, 63, 156, -2, -134]
+}
+alternative_sprites(starship_tilt_1_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [822, 2590, 126, 312, -4, -268]
+}
+alternative_sprites(starship_tilt_1_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1644, 5180, 252, 624, -8, -536]
+}
+spriteset(starship_tilt_2_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [0, 1452, 86, 145, -10, -129]
+}
+alternative_sprites(starship_tilt_2_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [0, 2904, 172, 290, -20, -258]
+}
+alternative_sprites(starship_tilt_2_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [0, 5808, 344, 580, -40, -516]
+}
+spriteset(starship_tilt_3_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [87, 1452, 104, 124, -17, -121]
+}
+alternative_sprites(starship_tilt_3_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [174, 2904, 208, 248, -34, -242]
+}
+alternative_sprites(starship_tilt_3_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [348, 5808, 416, 496, -68, -484]
+}
+spriteset(starship_tilt_4_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [192, 1452, 116, 96, -22, -110]
+}
+alternative_sprites(starship_tilt_4_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [384, 2904, 232, 192, -44, -220]
+}
+alternative_sprites(starship_tilt_4_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [768, 5808, 464, 384, -88, -440]
+}
+switch (FEAT_AIRCRAFT, SELF, starship_level, direction) {
+    0: starship_level_0;
+    1: starship_level_1;
+    2: starship_level_2;
+    3: starship_level_3;
+    4: starship_level_4;
+    5: starship_level_5;
+    6: starship_level_6;
+    starship_level_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt_0, direction) {
+    0: starship_tilt_0_0;
+    1: starship_tilt_0_1;
+    2: starship_tilt_0_2;
+    3: starship_tilt_0_3;
+    4: starship_tilt_0_4;
+    5: starship_tilt_0_5;
+    6: starship_tilt_0_6;
+    starship_tilt_0_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt_1, direction) {
+    0: starship_tilt_1_0;
+    1: starship_tilt_1_1;
+    2: starship_tilt_1_2;
+    3: starship_tilt_1_3;
+    4: starship_tilt_1_4;
+    5: starship_tilt_1_5;
+    6: starship_tilt_1_6;
+    starship_tilt_1_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt_2, direction) {
+    0: starship_tilt_2_0;
+    1: starship_tilt_2_1;
+    2: starship_tilt_2_2;
+    3: starship_tilt_2_3;
+    4: starship_tilt_2_4;
+    5: starship_tilt_2_5;
+    6: starship_tilt_2_6;
+    starship_tilt_2_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt_3, direction) {
+    0: starship_tilt_3_0;
+    1: starship_tilt_3_1;
+    2: starship_tilt_3_2;
+    3: starship_tilt_3_3;
+    4: starship_tilt_3_4;
+    5: starship_tilt_3_5;
+    6: starship_tilt_3_6;
+    starship_tilt_3_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt_4, direction) {
+    0: starship_tilt_4_0;
+    1: starship_tilt_4_1;
+    2: starship_tilt_4_2;
+    3: starship_tilt_4_3;
+    4: starship_tilt_4_4;
+    5: starship_tilt_4_5;
+    6: starship_tilt_4_6;
+    starship_tilt_4_7;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_tilt, (var[0x44, 8, 0xFF] - 1 - 104) / 10) {
+    0: starship_tilt_0;
+    1: starship_tilt_1;
+    2: starship_tilt_2;
+    3: starship_tilt_3;
+    4: starship_tilt_4;
+    starship_level;
+}
+spriteset(starship_launch_near_back_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [309, 1452, 1, 1, 0, 0]
+    [311, 1452, 64, 32, -11, -13]
+    [376, 1452, 62, 32, -10, -13]
+    [439, 1452, 61, 32, -10, -13]
+}
+alternative_sprites(starship_launch_near_back_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [618, 2904, 2, 2, 0, 0]
+    [622, 2904, 128, 64, -22, -26]
+    [752, 2904, 124, 64, -20, -26]
+    [878, 2904, 122, 64, -20, -26]
+}
+alternative_sprites(starship_launch_near_back_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1236, 5808, 4, 4, 0, 0]
+    [1244, 5808, 256, 128, -44, -52]
+    [1504, 5808, 248, 128, -40, -52]
+    [1756, 5808, 244, 128, -40, -52]
+}
+spriteset(starship_launch_near_front_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [501, 1452, 1, 1, 0, 0]
+    [0, 1598, 48, 21, -6, 1]
+    [49, 1598, 49, 21, -7, 1]
+    [99, 1598, 51, 21, -8, 1]
+}
+alternative_sprites(starship_launch_near_front_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [1002, 2904, 2, 2, 0, 0]
+    [0, 3196, 96, 42, -12, 2]
+    [98, 3196, 98, 42, -14, 2]
+    [198, 3196, 102, 42, -16, 2]
+}
+alternative_sprites(starship_launch_near_front_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [2004, 5808, 4, 4, 0, 0]
+    [0, 6392, 192, 84, -24, 4]
+    [196, 6392, 196, 84, -28, 4]
+    [396, 6392, 204, 84, -32, 4]
+}
+spriteset(starship_launch_near_burn_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [151, 1598, 1, 1, 0, 0]
+    [153, 1598, 16, 3, 10, 4]
+    [170, 1598, 16, 3, 10, 4]
+    [187, 1598, 16, 3, 10, 4]
+}
+alternative_sprites(starship_launch_near_burn_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [302, 3196, 2, 2, 0, 0]
+    [306, 3196, 32, 6, 20, 8]
+    [340, 3196, 32, 6, 20, 8]
+    [374, 3196, 32, 6, 20, 8]
+}
+alternative_sprites(starship_launch_near_burn_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [604, 6392, 4, 4, 0, 0]
+    [612, 6392, 64, 12, 40, 16]
+    [680, 6392, 64, 12, 40, 16]
+    [748, 6392, 64, 12, 40, 16]
+}
+spriteset(starship_launch_near_back_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [204, 1598, 1, 1, 0, 0]
+    [206, 1598, 67, 33, -12, -10]
+    [274, 1598, 65, 33, -11, -10]
+    [340, 1598, 65, 33, -12, -10]
+}
+alternative_sprites(starship_launch_near_back_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [408, 3196, 2, 2, 0, 0]
+    [412, 3196, 134, 66, -24, -20]
+    [548, 3196, 130, 66, -22, -20]
+    [680, 3196, 130, 66, -24, -20]
+}
+alternative_sprites(starship_launch_near_back_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [816, 6392, 4, 4, 0, 0]
+    [824, 6392, 268, 132, -48, -40]
+    [1096, 6392, 260, 132, -44, -40]
+    [1360, 6392, 260, 132, -48, -40]
+}
+spriteset(starship_launch_near_front_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [406, 1598, 1, 1, 0, 0]
+    [408, 1598, 52, 21, -8, 5]
+    [0, 1632, 53, 21, -9, 5]
+    [54, 1632, 55, 21, -10, 5]
+}
+alternative_sprites(starship_launch_near_front_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [812, 3196, 2, 2, 0, 0]
+    [816, 3196, 104, 42, -16, 10]
+    [0, 3264, 106, 42, -18, 10]
+    [108, 3264, 110, 42, -20, 10]
+}
+alternative_sprites(starship_launch_near_front_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1624, 6392, 4, 4, 0, 0]
+    [1632, 6392, 208, 84, -32, 20]
+    [0, 6528, 212, 84, -36, 20]
+    [216, 6528, 220, 84, -40, 20]
+}
+spriteset(starship_launch_near_burn_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [110, 1632, 1, 1, 0, 0]
+    [112, 1632, 18, 7, 9, 4]
+    [131, 1632, 19, 7, 8, 4]
+    [151, 1632, 18, 7, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [220, 3264, 2, 2, 0, 0]
+    [224, 3264, 36, 14, 18, 8]
+    [262, 3264, 38, 14, 16, 8]
+    [302, 3264, 36, 14, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [440, 6528, 4, 4, 0, 0]
+    [448, 6528, 72, 28, 36, 16]
+    [524, 6528, 76, 28, 32, 16]
+    [604, 6528, 72, 28, 36, 16]
+}
+spriteset(starship_launch_near_back_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [170, 1632, 1, 1, 0, 0]
+    [172, 1632, 71, 35, -14, -8]
+    [244, 1632, 69, 35, -13, -8]
+    [314, 1632, 68, 35, -13, -8]
+}
+alternative_sprites(starship_launch_near_back_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [340, 3264, 2, 2, 0, 0]
+    [344, 3264, 142, 70, -28, -16]
+    [488, 3264, 138, 70, -26, -16]
+    [628, 3264, 136, 70, -26, -16]
+}
+alternative_sprites(starship_launch_near_back_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [680, 6528, 4, 4, 0, 0]
+    [688, 6528, 284, 140, -56, -32]
+    [976, 6528, 276, 140, -52, -32]
+    [1256, 6528, 272, 140, -52, -32]
+}
+spriteset(starship_launch_near_front_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [383, 1632, 1, 1, 0, 0]
+    [385, 1632, 54, 22, -9, 9]
+    [440, 1632, 55, 22, -10, 9]
+    [0, 1668, 57, 22, -11, 9]
+}
+alternative_sprites(starship_launch_near_front_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [766, 3264, 2, 2, 0, 0]
+    [770, 3264, 108, 44, -18, 18]
+    [880, 3264, 110, 44, -20, 18]
+    [0, 3336, 114, 44, -22, 18]
+}
+alternative_sprites(starship_launch_near_front_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1532, 6528, 4, 4, 0, 0]
+    [1540, 6528, 216, 88, -36, 36]
+    [1760, 6528, 220, 88, -40, 36]
+    [0, 6672, 228, 88, -44, 36]
+}
+spriteset(starship_launch_near_burn_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [58, 1668, 1, 1, 0, 0]
+    [60, 1668, 18, 11, 9, 4]
+    [79, 1668, 20, 11, 8, 4]
+    [100, 1668, 18, 11, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [116, 3336, 2, 2, 0, 0]
+    [120, 3336, 36, 22, 18, 8]
+    [158, 3336, 40, 22, 16, 8]
+    [200, 3336, 36, 22, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [232, 6672, 4, 4, 0, 0]
+    [240, 6672, 72, 44, 36, 16]
+    [316, 6672, 80, 44, 32, 16]
+    [400, 6672, 72, 44, 36, 16]
+}
+spriteset(starship_launch_near_back_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [119, 1668, 1, 1, 0, 0]
+    [121, 1668, 74, 36, -15, -5]
+    [196, 1668, 72, 36, -14, -5]
+    [269, 1668, 71, 36, -14, -5]
+}
+alternative_sprites(starship_launch_near_back_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [238, 3336, 2, 2, 0, 0]
+    [242, 3336, 148, 72, -30, -10]
+    [392, 3336, 144, 72, -28, -10]
+    [538, 3336, 142, 72, -28, -10]
+}
+alternative_sprites(starship_launch_near_back_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [476, 6672, 4, 4, 0, 0]
+    [484, 6672, 296, 144, -60, -20]
+    [784, 6672, 288, 144, -56, -20]
+    [1076, 6672, 284, 144, -56, -20]
+}
+spriteset(starship_launch_near_front_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [341, 1668, 1, 1, 0, 0]
+    [343, 1668, 58, 23, -11, 13]
+    [402, 1668, 59, 23, -12, 13]
+    [0, 1705, 61, 23, -13, 13]
+}
+alternative_sprites(starship_launch_near_front_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [682, 3336, 2, 2, 0, 0]
+    [686, 3336, 116, 46, -22, 26]
+    [804, 3336, 118, 46, -24, 26]
+    [0, 3410, 122, 46, -26, 26]
+}
+alternative_sprites(starship_launch_near_front_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1364, 6672, 4, 4, 0, 0]
+    [1372, 6672, 232, 92, -44, 52]
+    [1608, 6672, 236, 92, -48, 52]
+    [0, 6820, 244, 92, -52, 52]
+}
+spriteset(starship_launch_near_burn_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [62, 1705, 1, 1, 0, 0]
+    [64, 1705, 18, 15, 9, 4]
+    [83, 1705, 20, 15, 8, 4]
+    [104, 1705, 18, 15, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [124, 3410, 2, 2, 0, 0]
+    [128, 3410, 36, 30, 18, 8]
+    [166, 3410, 40, 30, 16, 8]
+    [208, 3410, 36, 30, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [248, 6820, 4, 4, 0, 0]
+    [256, 6820, 72, 60, 36, 16]
+    [332, 6820, 80, 60, 32, 16]
+    [416, 6820, 72, 60, 36, 16]
+}
+spriteset(starship_launch_near_back_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [123, 1705, 1, 1, 0, 0]
+    [125, 1705, 78, 37, -17, -2]
+    [204, 1705, 76, 37, -16, -2]
+    [281, 1705, 74, 37, -15, -2]
+}
+alternative_sprites(starship_launch_near_back_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [246, 3410, 2, 2, 0, 0]
+    [250, 3410, 156, 74, -34, -4]
+    [408, 3410, 152, 74, -32, -4]
+    [562, 3410, 148, 74, -30, -4]
+}
+alternative_sprites(starship_launch_near_back_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [492, 6820, 4, 4, 0, 0]
+    [500, 6820, 312, 148, -68, -8]
+    [816, 6820, 304, 148, -64, -8]
+    [1124, 6820, 296, 148, -60, -8]
+}
+spriteset(starship_launch_near_front_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [356, 1705, 1, 1, 0, 0]
+    [358, 1705, 60, 23, -12, 17]
+    [419, 1705, 61, 23, -13, 17]
+    [0, 1743, 63, 23, -14, 17]
+}
+alternative_sprites(starship_launch_near_front_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [712, 3410, 2, 2, 0, 0]
+    [716, 3410, 120, 46, -24, 34]
+    [838, 3410, 122, 46, -26, 34]
+    [0, 3486, 126, 46, -28, 34]
+}
+alternative_sprites(starship_launch_near_front_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1424, 6820, 4, 4, 0, 0]
+    [1432, 6820, 240, 92, -48, 68]
+    [1676, 6820, 244, 92, -52, 68]
+    [0, 6972, 252, 92, -56, 68]
+}
+spriteset(starship_launch_near_burn_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [64, 1743, 1, 1, 0, 0]
+    [66, 1743, 18, 19, 9, 4]
+    [85, 1743, 20, 19, 8, 4]
+    [106, 1743, 18, 19, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [128, 3486, 2, 2, 0, 0]
+    [132, 3486, 36, 38, 18, 8]
+    [170, 3486, 40, 38, 16, 8]
+    [212, 3486, 36, 38, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [256, 6972, 4, 4, 0, 0]
+    [264, 6972, 72, 76, 36, 16]
+    [340, 6972, 80, 76, 32, 16]
+    [424, 6972, 72, 76, 36, 16]
+}
+spriteset(starship_launch_near_back_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [125, 1743, 1, 1, 0, 0]
+    [127, 1743, 81, 39, -18, 0]
+    [209, 1743, 79, 39, -17, 0]
+    [289, 1743, 77, 39, -16, 0]
+}
+alternative_sprites(starship_launch_near_back_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [250, 3486, 2, 2, 0, 0]
+    [254, 3486, 162, 78, -36, 0]
+    [418, 3486, 158, 78, -34, 0]
+    [578, 3486, 154, 78, -32, 0]
+}
+alternative_sprites(starship_launch_near_back_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [500, 6972, 4, 4, 0, 0]
+    [508, 6972, 324, 156, -72, 0]
+    [836, 6972, 316, 156, -68, 0]
+    [1156, 6972, 308, 156, -64, 0]
+}
+spriteset(starship_launch_near_front_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [367, 1743, 1, 1, 0, 0]
+    [369, 1743, 63, 25, -14, 20]
+    [433, 1743, 64, 25, -15, 20]
+    [0, 1783, 66, 25, -16, 20]
+}
+alternative_sprites(starship_launch_near_front_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [734, 3486, 2, 2, 0, 0]
+    [738, 3486, 126, 50, -28, 40]
+    [866, 3486, 128, 50, -30, 40]
+    [0, 3566, 132, 50, -32, 40]
+}
+alternative_sprites(starship_launch_near_front_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1468, 6972, 4, 4, 0, 0]
+    [1476, 6972, 252, 100, -56, 80]
+    [1732, 6972, 256, 100, -60, 80]
+    [0, 7132, 264, 100, -64, 80]
+}
+spriteset(starship_launch_near_burn_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [67, 1783, 1, 1, 0, 0]
+    [69, 1783, 18, 23, 9, 4]
+    [88, 1783, 20, 23, 8, 4]
+    [109, 1783, 18, 23, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [134, 3566, 2, 2, 0, 0]
+    [138, 3566, 36, 46, 18, 8]
+    [176, 3566, 40, 46, 16, 8]
+    [218, 3566, 36, 46, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [268, 7132, 4, 4, 0, 0]
+    [276, 7132, 72, 92, 36, 16]
+    [352, 7132, 80, 92, 32, 16]
+    [436, 7132, 72, 92, 36, 16]
+}
+spriteset(starship_launch_near_back_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [128, 1783, 1, 1, 0, 0]
+    [130, 1783, 84, 41, -19, 3]
+    [215, 1783, 82, 41, -18, 3]
+    [298, 1783, 81, 41, -18, 3]
+}
+alternative_sprites(starship_launch_near_back_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [256, 3566, 2, 2, 0, 0]
+    [260, 3566, 168, 82, -38, 6]
+    [430, 3566, 164, 82, -36, 6]
+    [596, 3566, 162, 82, -36, 6]
+}
+alternative_sprites(starship_launch_near_back_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [512, 7132, 4, 4, 0, 0]
+    [520, 7132, 336, 164, -76, 12]
+    [860, 7132, 328, 164, -72, 12]
+    [1192, 7132, 324, 164, -72, 12]
+}
+spriteset(starship_launch_near_front_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [380, 1783, 1, 1, 0, 0]
+    [382, 1783, 66, 25, -15, 24]
+    [0, 1825, 67, 25, -16, 24]
+    [68, 1825, 69, 25, -17, 24]
+}
+alternative_sprites(starship_launch_near_front_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [760, 3566, 2, 2, 0, 0]
+    [764, 3566, 132, 50, -30, 48]
+    [0, 3650, 134, 50, -32, 48]
+    [136, 3650, 138, 50, -34, 48]
+}
+alternative_sprites(starship_launch_near_front_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1520, 7132, 4, 4, 0, 0]
+    [1528, 7132, 264, 100, -60, 96]
+    [0, 7300, 268, 100, -64, 96]
+    [272, 7300, 276, 100, -68, 96]
+}
+spriteset(starship_launch_near_burn_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [138, 1825, 1, 1, 0, 0]
+    [140, 1825, 18, 27, 9, 4]
+    [159, 1825, 20, 27, 8, 4]
+    [180, 1825, 18, 27, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [276, 3650, 2, 2, 0, 0]
+    [280, 3650, 36, 54, 18, 8]
+    [318, 3650, 40, 54, 16, 8]
+    [360, 3650, 36, 54, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [552, 7300, 4, 4, 0, 0]
+    [560, 7300, 72, 108, 36, 16]
+    [636, 7300, 80, 108, 32, 16]
+    [720, 7300, 72, 108, 36, 16]
+}
+spriteset(starship_launch_near_back_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [199, 1825, 1, 1, 0, 0]
+    [201, 1825, 88, 42, -21, 6]
+    [290, 1825, 86, 42, -20, 6]
+    [377, 1825, 84, 42, -19, 6]
+}
+alternative_sprites(starship_launch_near_back_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [398, 3650, 2, 2, 0, 0]
+    [402, 3650, 176, 84, -42, 12]
+    [580, 3650, 172, 84, -40, 12]
+    [754, 3650, 168, 84, -38, 12]
+}
+alternative_sprites(starship_launch_near_back_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [796, 7300, 4, 4, 0, 0]
+    [804, 7300, 352, 168, -84, 24]
+    [1160, 7300, 344, 168, -80, 24]
+    [1508, 7300, 336, 168, -76, 24]
+}
+spriteset(starship_launch_near_front_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [462, 1825, 1, 1, 0, 0]
+    [0, 1868, 68, 26, -16, 28]
+    [69, 1868, 69, 26, -17, 28]
+    [139, 1868, 71, 26, -18, 28]
+}
+alternative_sprites(starship_launch_near_front_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [924, 3650, 2, 2, 0, 0]
+    [0, 3736, 136, 52, -32, 56]
+    [138, 3736, 138, 52, -34, 56]
+    [278, 3736, 142, 52, -36, 56]
+}
+alternative_sprites(starship_launch_near_front_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1848, 7300, 4, 4, 0, 0]
+    [0, 7472, 272, 104, -64, 112]
+    [276, 7472, 276, 104, -68, 112]
+    [556, 7472, 284, 104, -72, 112]
+}
+spriteset(starship_launch_near_burn_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [211, 1868, 1, 1, 0, 0]
+    [213, 1868, 18, 31, 9, 4]
+    [232, 1868, 20, 31, 8, 4]
+    [253, 1868, 18, 31, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [422, 3736, 2, 2, 0, 0]
+    [426, 3736, 36, 62, 18, 8]
+    [464, 3736, 40, 62, 16, 8]
+    [506, 3736, 36, 62, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [844, 7472, 4, 4, 0, 0]
+    [852, 7472, 72, 124, 36, 16]
+    [928, 7472, 80, 124, 32, 16]
+    [1012, 7472, 72, 124, 36, 16]
+}
+spriteset(starship_launch_near_back_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [272, 1868, 1, 1, 0, 0]
+    [274, 1868, 91, 44, -22, 8]
+    [366, 1868, 89, 44, -21, 8]
+    [0, 1913, 87, 44, -20, 8]
+}
+alternative_sprites(starship_launch_near_back_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [544, 3736, 2, 2, 0, 0]
+    [548, 3736, 182, 88, -44, 16]
+    [732, 3736, 178, 88, -42, 16]
+    [0, 3826, 174, 88, -40, 16]
+}
+alternative_sprites(starship_launch_near_back_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1088, 7472, 4, 4, 0, 0]
+    [1096, 7472, 364, 176, -88, 32]
+    [1464, 7472, 356, 176, -84, 32]
+    [0, 7652, 348, 176, -80, 32]
+}
+spriteset(starship_launch_near_front_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [88, 1913, 1, 1, 0, 0]
+    [90, 1913, 72, 26, -18, 32]
+    [163, 1913, 73, 26, -19, 32]
+    [237, 1913, 75, 26, -20, 32]
+}
+alternative_sprites(starship_launch_near_front_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [176, 3826, 2, 2, 0, 0]
+    [180, 3826, 144, 52, -36, 64]
+    [326, 3826, 146, 52, -38, 64]
+    [474, 3826, 150, 52, -40, 64]
+}
+alternative_sprites(starship_launch_near_front_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [352, 7652, 4, 4, 0, 0]
+    [360, 7652, 288, 104, -72, 128]
+    [652, 7652, 292, 104, -76, 128]
+    [948, 7652, 300, 104, -80, 128]
+}
+spriteset(starship_launch_near_burn_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [313, 1913, 1, 1, 0, 0]
+    [315, 1913, 18, 31, 9, 4]
+    [334, 1913, 20, 35, 8, 4]
+    [355, 1913, 18, 34, 9, 4]
+}
+alternative_sprites(starship_launch_near_burn_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [626, 3826, 2, 2, 0, 0]
+    [630, 3826, 36, 62, 18, 8]
+    [668, 3826, 40, 70, 16, 8]
+    [710, 3826, 36, 68, 18, 8]
+}
+alternative_sprites(starship_launch_near_burn_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1252, 7652, 4, 4, 0, 0]
+    [1260, 7652, 72, 124, 36, 16]
+    [1336, 7652, 80, 140, 32, 16]
+    [1420, 7652, 72, 136, 36, 16]
+}
+spriteset(starship_launch_near_back_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [374, 1913, 1, 1, 0, 0]
+    [376, 1913, 95, 45, -24, 11]
+    [0, 1959, 93, 45, -23, 11]
+    [94, 1959, 91, 45, -22, 11]
+}
+alternative_sprites(starship_launch_near_back_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [748, 3826, 2, 2, 0, 0]
+    [752, 3826, 190, 90, -48, 22]
+    [0, 3918, 186, 90, -46, 22]
+    [188, 3918, 182, 90, -44, 22]
+}
+alternative_sprites(starship_launch_near_back_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1496, 7652, 4, 4, 0, 0]
+    [1504, 7652, 380, 180, -96, 44]
+    [0, 7836, 372, 180, -92, 44]
+    [376, 7836, 364, 180, -88, 44]
+}
+spriteset(starship_launch_near_front_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [186, 1959, 1, 1, 0, 0]
+    [188, 1959, 74, 27, -19, 36]
+    [263, 1959, 75, 27, -20, 36]
+    [339, 1959, 77, 27, -21, 36]
+}
+alternative_sprites(starship_launch_near_front_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [372, 3918, 2, 2, 0, 0]
+    [376, 3918, 148, 54, -38, 72]
+    [526, 3918, 150, 54, -40, 72]
+    [678, 3918, 154, 54, -42, 72]
+}
+alternative_sprites(starship_launch_near_front_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [744, 7836, 4, 4, 0, 0]
+    [752, 7836, 296, 108, -76, 144]
+    [1052, 7836, 300, 108, -80, 144]
+    [1356, 7836, 308, 108, -84, 144]
+}
+spriteset(starship_launch_near_back_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [417, 1959, 1, 1, 0, 0]
+    [0, 2005, 97, 47, -25, 14]
+    [98, 2005, 95, 47, -24, 14]
+    [194, 2005, 93, 47, -23, 14]
+}
+alternative_sprites(starship_launch_near_back_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [834, 3918, 2, 2, 0, 0]
+    [0, 4010, 194, 94, -50, 28]
+    [196, 4010, 190, 94, -48, 28]
+    [388, 4010, 186, 94, -46, 28]
+}
+alternative_sprites(starship_launch_near_back_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1668, 7836, 4, 4, 0, 0]
+    [0, 8020, 388, 188, -100, 56]
+    [392, 8020, 380, 188, -96, 56]
+    [776, 8020, 372, 188, -92, 56]
+}
+spriteset(starship_launch_near_front_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [288, 2005, 1, 1, 0, 0]
+    [290, 2005, 77, 28, -21, 40]
+    [368, 2005, 78, 28, -22, 40]
+    [0, 2053, 80, 28, -23, 40]
+}
+alternative_sprites(starship_launch_near_front_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [576, 4010, 2, 2, 0, 0]
+    [580, 4010, 154, 56, -42, 80]
+    [736, 4010, 156, 56, -44, 80]
+    [0, 4106, 160, 56, -46, 80]
+}
+alternative_sprites(starship_launch_near_front_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1152, 8020, 4, 4, 0, 0]
+    [1160, 8020, 308, 112, -84, 160]
+    [1472, 8020, 312, 112, -88, 160]
+    [0, 8212, 320, 112, -92, 160]
+}
+spriteset(starship_launch_near_back_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [81, 2053, 1, 1, 0, 0]
+    [83, 2053, 101, 49, -27, 16]
+    [185, 2053, 99, 49, -26, 16]
+    [285, 2053, 97, 49, -25, 16]
+}
+alternative_sprites(starship_launch_near_back_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [162, 4106, 2, 2, 0, 0]
+    [166, 4106, 202, 98, -54, 32]
+    [370, 4106, 198, 98, -52, 32]
+    [570, 4106, 194, 98, -50, 32]
+}
+alternative_sprites(starship_launch_near_back_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [324, 8212, 4, 4, 0, 0]
+    [332, 8212, 404, 196, -108, 64]
+    [740, 8212, 396, 196, -104, 64]
+    [1140, 8212, 388, 196, -100, 64]
+}
+spriteset(starship_launch_near_front_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [383, 2053, 1, 1, 0, 0]
+    [385, 2053, 79, 28, -22, 44]
+    [0, 2103, 81, 28, -23, 44]
+    [82, 2103, 83, 28, -24, 44]
+}
+alternative_sprites(starship_launch_near_front_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [766, 4106, 2, 2, 0, 0]
+    [770, 4106, 158, 56, -44, 88]
+    [0, 4206, 162, 56, -46, 88]
+    [164, 4206, 166, 56, -48, 88]
+}
+alternative_sprites(starship_launch_near_front_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1532, 8212, 4, 4, 0, 0]
+    [1540, 8212, 316, 112, -88, 176]
+    [0, 8412, 324, 112, -92, 176]
+    [328, 8412, 332, 112, -96, 176]
+}
+spriteset(starship_launch_near_body_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [166, 2103, 18, 116, 9, -110]
+}
+alternative_sprites(starship_launch_near_body_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [332, 4206, 36, 232, 18, -220]
+}
+alternative_sprites(starship_launch_near_body_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [664, 8412, 72, 464, 36, -440]
+}
+spriteset(starship_launch_near_flame_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [185, 2103, 1, 1, 0, 0]
+    [187, 2103, 18, 31, 9, 4]
+    [206, 2103, 20, 38, 8, 4]
+    [227, 2103, 18, 34, 9, 4]
+}
+alternative_sprites(starship_launch_near_flame_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [370, 4206, 2, 2, 0, 0]
+    [374, 4206, 36, 62, 18, 8]
+    [412, 4206, 40, 76, 16, 8]
+    [454, 4206, 36, 68, 18, 8]
+}
+alternative_sprites(starship_launch_near_flame_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [740, 8412, 4, 4, 0, 0]
+    [748, 8412, 72, 124, 36, 16]
+    [824, 8412, 80, 152, 32, 16]
+    [908, 8412, 72, 136, 36, 16]
+}
+spriteset(starship_launch_near_body_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [246, 2103, 18, 116, 10, -112]
+}
+alternative_sprites(starship_launch_near_body_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [492, 4206, 36, 232, 20, -224]
+}
+alternative_sprites(starship_launch_near_body_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [984, 8412, 72, 464, 40, -448]
+}
+spriteset(starship_launch_near_flame_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [265, 2103, 1, 1, 0, 0]
+    [267, 2103, 18, 31, 10, 2]
+    [286, 2103, 20, 38, 9, 2]
+    [307, 2103, 18, 34, 10, 2]
+}
+alternative_sprites(starship_launch_near_flame_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [530, 4206, 2, 2, 0, 0]
+    [534, 4206, 36, 62, 20, 4]
+    [572, 4206, 40, 76, 18, 4]
+    [614, 4206, 36, 68, 20, 4]
+}
+alternative_sprites(starship_launch_near_flame_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1060, 8412, 4, 4, 0, 0]
+    [1068, 8412, 72, 124, 40, 8]
+    [1144, 8412, 80, 152, 36, 8]
+    [1228, 8412, 72, 136, 40, 8]
+}
+spriteset(starship_launch_near_body_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [326, 2103, 18, 116, 11, -115]
+}
+alternative_sprites(starship_launch_near_body_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [652, 4206, 36, 232, 22, -230]
+}
+alternative_sprites(starship_launch_near_body_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1304, 8412, 72, 464, 44, -460]
+}
+spriteset(starship_launch_near_flame_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [345, 2103, 1, 1, 0, 0]
+    [347, 2103, 18, 31, 11, -1]
+    [366, 2103, 20, 38, 10, -1]
+    [387, 2103, 18, 34, 11, -1]
+}
+alternative_sprites(starship_launch_near_flame_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [690, 4206, 2, 2, 0, 0]
+    [694, 4206, 36, 62, 22, -2]
+    [732, 4206, 40, 76, 20, -2]
+    [774, 4206, 36, 68, 22, -2]
+}
+alternative_sprites(starship_launch_near_flame_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1380, 8412, 4, 4, 0, 0]
+    [1388, 8412, 72, 124, 44, -4]
+    [1464, 8412, 80, 152, 40, -4]
+    [1548, 8412, 72, 136, 44, -4]
+}
+spriteset(starship_launch_near_body_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [406, 2103, 18, 116, 12, -117]
+}
+alternative_sprites(starship_launch_near_body_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [812, 4206, 36, 232, 24, -234]
+}
+alternative_sprites(starship_launch_near_body_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1624, 8412, 72, 464, 48, -468]
+}
+spriteset(starship_launch_near_flame_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [425, 2103, 1, 1, 0, 0]
+    [427, 2103, 18, 31, 12, -3]
+    [446, 2103, 20, 38, 11, -3]
+    [467, 2103, 18, 34, 12, -3]
+}
+alternative_sprites(starship_launch_near_flame_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [850, 4206, 2, 2, 0, 0]
+    [854, 4206, 36, 62, 24, -6]
+    [892, 4206, 40, 76, 22, -6]
+    [934, 4206, 36, 68, 24, -6]
+}
+alternative_sprites(starship_launch_near_flame_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1700, 8412, 4, 4, 0, 0]
+    [1708, 8412, 72, 124, 48, -12]
+    [1784, 8412, 80, 152, 44, -12]
+    [1868, 8412, 72, 136, 48, -12]
+}
+spriteset(starship_launch_near_body_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [486, 2103, 18, 116, 13, -119]
+}
+alternative_sprites(starship_launch_near_body_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [972, 4206, 36, 232, 26, -238]
+}
+alternative_sprites(starship_launch_near_body_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1944, 8412, 72, 464, 52, -476]
+}
+spriteset(starship_launch_near_flame_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [505, 2103, 1, 1, 0, 0]
+    [0, 2220, 18, 31, 13, -5]
+    [19, 2220, 20, 38, 12, -5]
+    [40, 2220, 18, 34, 13, -5]
+}
+alternative_sprites(starship_launch_near_flame_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [1010, 4206, 2, 2, 0, 0]
+    [0, 4440, 36, 62, 26, -10]
+    [38, 4440, 40, 76, 24, -10]
+    [80, 4440, 36, 68, 26, -10]
+}
+alternative_sprites(starship_launch_near_flame_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [2020, 8412, 4, 4, 0, 0]
+    [0, 8880, 72, 124, 52, -20]
+    [76, 8880, 80, 152, 48, -20]
+    [160, 8880, 72, 136, 52, -20]
+}
+spriteset(starship_launch_near_body_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [59, 2220, 18, 116, 14, -122]
+}
+alternative_sprites(starship_launch_near_body_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [118, 4440, 36, 232, 28, -244]
+}
+alternative_sprites(starship_launch_near_body_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [236, 8880, 72, 464, 56, -488]
+}
+spriteset(starship_launch_near_flame_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 2220, 1, 1, 0, 0]
+    [80, 2220, 18, 31, 14, -8]
+    [99, 2220, 20, 38, 13, -8]
+    [120, 2220, 18, 34, 14, -8]
+}
+alternative_sprites(starship_launch_near_flame_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 4440, 2, 2, 0, 0]
+    [160, 4440, 36, 62, 28, -16]
+    [198, 4440, 40, 76, 26, -16]
+    [240, 4440, 36, 68, 28, -16]
+}
+alternative_sprites(starship_launch_near_flame_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 8880, 4, 4, 0, 0]
+    [320, 8880, 72, 124, 56, -32]
+    [396, 8880, 80, 152, 52, -32]
+    [480, 8880, 72, 136, 56, -32]
+}
+spriteset(starship_launch_near_body_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [139, 2220, 18, 116, 14, -124]
+}
+alternative_sprites(starship_launch_near_body_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [278, 4440, 36, 232, 28, -248]
+}
+alternative_sprites(starship_launch_near_body_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [556, 8880, 72, 464, 56, -496]
+}
+spriteset(starship_launch_near_flame_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [158, 2220, 1, 1, 0, 0]
+    [160, 2220, 18, 31, 14, -10]
+    [179, 2220, 20, 38, 13, -10]
+    [200, 2220, 18, 34, 14, -10]
+}
+alternative_sprites(starship_launch_near_flame_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [316, 4440, 2, 2, 0, 0]
+    [320, 4440, 36, 62, 28, -20]
+    [358, 4440, 40, 76, 26, -20]
+    [400, 4440, 36, 68, 28, -20]
+}
+alternative_sprites(starship_launch_near_flame_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [632, 8880, 4, 4, 0, 0]
+    [640, 8880, 72, 124, 56, -40]
+    [716, 8880, 80, 152, 52, -40]
+    [800, 8880, 72, 136, 56, -40]
+}
+spriteset(starship_launch_near_body_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [219, 2220, 18, 116, 15, -127]
+}
+alternative_sprites(starship_launch_near_body_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [438, 4440, 36, 232, 30, -254]
+}
+alternative_sprites(starship_launch_near_body_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [876, 8880, 72, 464, 60, -508]
+}
+spriteset(starship_launch_near_flame_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [238, 2220, 1, 1, 0, 0]
+    [240, 2220, 18, 31, 15, -13]
+    [259, 2220, 20, 38, 14, -13]
+    [280, 2220, 18, 34, 15, -13]
+}
+alternative_sprites(starship_launch_near_flame_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [476, 4440, 2, 2, 0, 0]
+    [480, 4440, 36, 62, 30, -26]
+    [518, 4440, 40, 76, 28, -26]
+    [560, 4440, 36, 68, 30, -26]
+}
+alternative_sprites(starship_launch_near_flame_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [952, 8880, 4, 4, 0, 0]
+    [960, 8880, 72, 124, 60, -52]
+    [1036, 8880, 80, 152, 56, -52]
+    [1120, 8880, 72, 136, 60, -52]
+}
+spriteset(starship_launch_near_body_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [299, 2220, 18, 116, 16, -129]
+}
+alternative_sprites(starship_launch_near_body_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [598, 4440, 36, 232, 32, -258]
+}
+alternative_sprites(starship_launch_near_body_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1196, 8880, 72, 464, 64, -516]
+}
+spriteset(starship_launch_near_flame_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [318, 2220, 1, 1, 0, 0]
+    [320, 2220, 18, 31, 16, -15]
+    [339, 2220, 20, 38, 15, -15]
+    [360, 2220, 18, 34, 16, -15]
+}
+alternative_sprites(starship_launch_near_flame_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [636, 4440, 2, 2, 0, 0]
+    [640, 4440, 36, 62, 32, -30]
+    [678, 4440, 40, 76, 30, -30]
+    [720, 4440, 36, 68, 32, -30]
+}
+alternative_sprites(starship_launch_near_flame_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1272, 8880, 4, 4, 0, 0]
+    [1280, 8880, 72, 124, 64, -60]
+    [1356, 8880, 80, 152, 60, -60]
+    [1440, 8880, 72, 136, 64, -60]
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near_body, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_launch_near_body_0;
+    1: starship_launch_near_body_1;
+    2: starship_launch_near_body_2;
+    3: starship_launch_near_body_3;
+    4: starship_launch_near_body_4;
+    5: starship_launch_near_body_5;
+    6: starship_launch_near_body_6;
+    7: starship_launch_near_body_7;
+    8: starship_launch_near_body_8;
+    starship_launch_near_body_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near_flame, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_launch_near_flame_0;
+    1: starship_launch_near_flame_1;
+    2: starship_launch_near_flame_2;
+    3: starship_launch_near_flame_3;
+    4: starship_launch_near_flame_4;
+    5: starship_launch_near_flame_5;
+    6: starship_launch_near_flame_6;
+    7: starship_launch_near_flame_7;
+    8: starship_launch_near_flame_8;
+    starship_launch_near_flame_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near_burn, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_near_burn_0;
+    1: starship_launch_near_burn_1;
+    2: starship_launch_near_burn_2;
+    3: starship_launch_near_burn_3;
+    4: starship_launch_near_burn_4;
+    5: starship_launch_near_burn_5;
+    6: starship_launch_near_burn_6;
+    7: starship_launch_near_burn_7;
+    8: starship_launch_near_burn_8;
+    starship_launch_near_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near_back, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_near_back_0;
+    1: starship_launch_near_back_1;
+    2: starship_launch_near_back_2;
+    3: starship_launch_near_back_3;
+    4: starship_launch_near_back_4;
+    5: starship_launch_near_back_5;
+    6: starship_launch_near_back_6;
+    7: starship_launch_near_back_7;
+    8: starship_launch_near_back_8;
+    9: starship_launch_near_back_9;
+    10: starship_launch_near_back_10;
+    11: starship_launch_near_back_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near_front, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_near_front_0;
+    1: starship_launch_near_front_1;
+    2: starship_launch_near_front_2;
+    3: starship_launch_near_front_3;
+    4: starship_launch_near_front_4;
+    5: starship_launch_near_front_5;
+    6: starship_launch_near_front_6;
+    7: starship_launch_near_front_7;
+    8: starship_launch_near_front_8;
+    9: starship_launch_near_front_9;
+    10: starship_launch_near_front_10;
+    11: starship_launch_near_front_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_near, getbits(extra_callback_info1, 8, 8)) {
+    0: starship_launch_near_back;
+    1: starship_launch_near_burn;
+    2: starship_launch_near_body;
+    starship_launch_near_front;
+}
+spriteset(starship_launch_far_back_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [379, 2220, 1, 1, 0, 0]
+    [381, 2220, 64, 32, 5, -13]
+    [446, 2220, 62, 32, 6, -13]
+    [0, 2337, 61, 32, 6, -13]
+}
+alternative_sprites(starship_launch_far_back_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [758, 4440, 2, 2, 0, 0]
+    [762, 4440, 128, 64, 10, -26]
+    [892, 4440, 124, 64, 12, -26]
+    [0, 4674, 122, 64, 12, -26]
+}
+alternative_sprites(starship_launch_far_back_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1516, 8880, 4, 4, 0, 0]
+    [1524, 8880, 256, 128, 20, -52]
+    [1784, 8880, 248, 128, 24, -52]
+    [0, 9348, 244, 128, 24, -52]
+}
+spriteset(starship_launch_far_front_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [62, 2337, 1, 1, 0, 0]
+    [64, 2337, 48, 21, 10, 1]
+    [113, 2337, 49, 21, 9, 1]
+    [163, 2337, 51, 21, 8, 1]
+}
+alternative_sprites(starship_launch_far_front_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [124, 4674, 2, 2, 0, 0]
+    [128, 4674, 96, 42, 20, 2]
+    [226, 4674, 98, 42, 18, 2]
+    [326, 4674, 102, 42, 16, 2]
+}
+alternative_sprites(starship_launch_far_front_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [248, 9348, 4, 4, 0, 0]
+    [256, 9348, 192, 84, 40, 4]
+    [452, 9348, 196, 84, 36, 4]
+    [652, 9348, 204, 84, 32, 4]
+}
+spriteset(starship_launch_far_burn_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [215, 2337, 1, 1, 0, 0]
+    [217, 2337, 16, 3, 26, 4]
+    [234, 2337, 16, 3, 26, 4]
+    [251, 2337, 16, 3, 26, 4]
+}
+alternative_sprites(starship_launch_far_burn_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [430, 4674, 2, 2, 0, 0]
+    [434, 4674, 32, 6, 52, 8]
+    [468, 4674, 32, 6, 52, 8]
+    [502, 4674, 32, 6, 52, 8]
+}
+alternative_sprites(starship_launch_far_burn_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [860, 9348, 4, 4, 0, 0]
+    [868, 9348, 64, 12, 104, 16]
+    [936, 9348, 64, 12, 104, 16]
+    [1004, 9348, 64, 12, 104, 16]
+}
+spriteset(starship_launch_far_back_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [268, 2337, 1, 1, 0, 0]
+    [270, 2337, 67, 33, 4, -10]
+    [338, 2337, 65, 33, 5, -10]
+    [404, 2337, 65, 33, 4, -10]
+}
+alternative_sprites(starship_launch_far_back_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [536, 4674, 2, 2, 0, 0]
+    [540, 4674, 134, 66, 8, -20]
+    [676, 4674, 130, 66, 10, -20]
+    [808, 4674, 130, 66, 8, -20]
+}
+alternative_sprites(starship_launch_far_back_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1072, 9348, 4, 4, 0, 0]
+    [1080, 9348, 268, 132, 16, -40]
+    [1352, 9348, 260, 132, 20, -40]
+    [1616, 9348, 260, 132, 16, -40]
+}
+spriteset(starship_launch_far_front_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [470, 2337, 1, 1, 0, 0]
+    [0, 2371, 52, 21, 8, 5]
+    [53, 2371, 53, 21, 7, 5]
+    [107, 2371, 55, 21, 6, 5]
+}
+alternative_sprites(starship_launch_far_front_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [940, 4674, 2, 2, 0, 0]
+    [0, 4742, 104, 42, 16, 10]
+    [106, 4742, 106, 42, 14, 10]
+    [214, 4742, 110, 42, 12, 10]
+}
+alternative_sprites(starship_launch_far_front_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1880, 9348, 4, 4, 0, 0]
+    [0, 9484, 208, 84, 32, 20]
+    [212, 9484, 212, 84, 28, 20]
+    [428, 9484, 220, 84, 24, 20]
+}
+spriteset(starship_launch_far_burn_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [163, 2371, 1, 1, 0, 0]
+    [165, 2371, 18, 7, 25, 4]
+    [184, 2371, 19, 7, 24, 4]
+    [204, 2371, 18, 7, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [326, 4742, 2, 2, 0, 0]
+    [330, 4742, 36, 14, 50, 8]
+    [368, 4742, 38, 14, 48, 8]
+    [408, 4742, 36, 14, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [652, 9484, 4, 4, 0, 0]
+    [660, 9484, 72, 28, 100, 16]
+    [736, 9484, 76, 28, 96, 16]
+    [816, 9484, 72, 28, 100, 16]
+}
+spriteset(starship_launch_far_back_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [223, 2371, 1, 1, 0, 0]
+    [225, 2371, 71, 35, 2, -8]
+    [297, 2371, 69, 35, 3, -8]
+    [367, 2371, 68, 35, 3, -8]
+}
+alternative_sprites(starship_launch_far_back_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [446, 4742, 2, 2, 0, 0]
+    [450, 4742, 142, 70, 4, -16]
+    [594, 4742, 138, 70, 6, -16]
+    [734, 4742, 136, 70, 6, -16]
+}
+alternative_sprites(starship_launch_far_back_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [892, 9484, 4, 4, 0, 0]
+    [900, 9484, 284, 140, 8, -32]
+    [1188, 9484, 276, 140, 12, -32]
+    [1468, 9484, 272, 140, 12, -32]
+}
+spriteset(starship_launch_far_front_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [436, 2371, 1, 1, 0, 0]
+    [438, 2371, 54, 22, 7, 9]
+    [0, 2407, 55, 22, 6, 9]
+    [56, 2407, 57, 22, 5, 9]
+}
+alternative_sprites(starship_launch_far_front_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [872, 4742, 2, 2, 0, 0]
+    [876, 4742, 108, 44, 14, 18]
+    [0, 4814, 110, 44, 12, 18]
+    [112, 4814, 114, 44, 10, 18]
+}
+alternative_sprites(starship_launch_far_front_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1744, 9484, 4, 4, 0, 0]
+    [1752, 9484, 216, 88, 28, 36]
+    [0, 9628, 220, 88, 24, 36]
+    [224, 9628, 228, 88, 20, 36]
+}
+spriteset(starship_launch_far_burn_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [114, 2407, 1, 1, 0, 0]
+    [116, 2407, 18, 11, 25, 4]
+    [135, 2407, 20, 11, 24, 4]
+    [156, 2407, 18, 11, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [228, 4814, 2, 2, 0, 0]
+    [232, 4814, 36, 22, 50, 8]
+    [270, 4814, 40, 22, 48, 8]
+    [312, 4814, 36, 22, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [456, 9628, 4, 4, 0, 0]
+    [464, 9628, 72, 44, 100, 16]
+    [540, 9628, 80, 44, 96, 16]
+    [624, 9628, 72, 44, 100, 16]
+}
+spriteset(starship_launch_far_back_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [175, 2407, 1, 1, 0, 0]
+    [177, 2407, 74, 36, 1, -5]
+    [252, 2407, 72, 36, 2, -5]
+    [325, 2407, 71, 36, 2, -5]
+}
+alternative_sprites(starship_launch_far_back_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [350, 4814, 2, 2, 0, 0]
+    [354, 4814, 148, 72, 2, -10]
+    [504, 4814, 144, 72, 4, -10]
+    [650, 4814, 142, 72, 4, -10]
+}
+alternative_sprites(starship_launch_far_back_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [700, 9628, 4, 4, 0, 0]
+    [708, 9628, 296, 144, 4, -20]
+    [1008, 9628, 288, 144, 8, -20]
+    [1300, 9628, 284, 144, 8, -20]
+}
+spriteset(starship_launch_far_front_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [397, 2407, 1, 1, 0, 0]
+    [399, 2407, 58, 23, 5, 13]
+    [0, 2444, 59, 23, 4, 13]
+    [60, 2444, 61, 23, 3, 13]
+}
+alternative_sprites(starship_launch_far_front_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [794, 4814, 2, 2, 0, 0]
+    [798, 4814, 116, 46, 10, 26]
+    [0, 4888, 118, 46, 8, 26]
+    [120, 4888, 122, 46, 6, 26]
+}
+alternative_sprites(starship_launch_far_front_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1588, 9628, 4, 4, 0, 0]
+    [1596, 9628, 232, 92, 20, 52]
+    [0, 9776, 236, 92, 16, 52]
+    [240, 9776, 244, 92, 12, 52]
+}
+spriteset(starship_launch_far_burn_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [122, 2444, 1, 1, 0, 0]
+    [124, 2444, 18, 15, 25, 4]
+    [143, 2444, 20, 15, 24, 4]
+    [164, 2444, 18, 15, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [244, 4888, 2, 2, 0, 0]
+    [248, 4888, 36, 30, 50, 8]
+    [286, 4888, 40, 30, 48, 8]
+    [328, 4888, 36, 30, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [488, 9776, 4, 4, 0, 0]
+    [496, 9776, 72, 60, 100, 16]
+    [572, 9776, 80, 60, 96, 16]
+    [656, 9776, 72, 60, 100, 16]
+}
+spriteset(starship_launch_far_back_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [183, 2444, 1, 1, 0, 0]
+    [185, 2444, 78, 37, -1, -2]
+    [264, 2444, 76, 37, 0, -2]
+    [341, 2444, 74, 37, 1, -2]
+}
+alternative_sprites(starship_launch_far_back_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [366, 4888, 2, 2, 0, 0]
+    [370, 4888, 156, 74, -2, -4]
+    [528, 4888, 152, 74, 0, -4]
+    [682, 4888, 148, 74, 2, -4]
+}
+alternative_sprites(starship_launch_far_back_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [732, 9776, 4, 4, 0, 0]
+    [740, 9776, 312, 148, -4, -8]
+    [1056, 9776, 304, 148, 0, -8]
+    [1364, 9776, 296, 148, 4, -8]
+}
+spriteset(starship_launch_far_front_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [416, 2444, 1, 1, 0, 0]
+    [418, 2444, 60, 23, 4, 17]
+    [0, 2482, 61, 23, 3, 17]
+    [62, 2482, 63, 23, 2, 17]
+}
+alternative_sprites(starship_launch_far_front_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [832, 4888, 2, 2, 0, 0]
+    [836, 4888, 120, 46, 8, 34]
+    [0, 4964, 122, 46, 6, 34]
+    [124, 4964, 126, 46, 4, 34]
+}
+alternative_sprites(starship_launch_far_front_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1664, 9776, 4, 4, 0, 0]
+    [1672, 9776, 240, 92, 16, 68]
+    [0, 9928, 244, 92, 12, 68]
+    [248, 9928, 252, 92, 8, 68]
+}
+spriteset(starship_launch_far_burn_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [126, 2482, 1, 1, 0, 0]
+    [128, 2482, 18, 19, 25, 4]
+    [147, 2482, 20, 19, 24, 4]
+    [168, 2482, 18, 19, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [252, 4964, 2, 2, 0, 0]
+    [256, 4964, 36, 38, 50, 8]
+    [294, 4964, 40, 38, 48, 8]
+    [336, 4964, 36, 38, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [504, 9928, 4, 4, 0, 0]
+    [512, 9928, 72, 76, 100, 16]
+    [588, 9928, 80, 76, 96, 16]
+    [672, 9928, 72, 76, 100, 16]
+}
+spriteset(starship_launch_far_back_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [187, 2482, 1, 1, 0, 0]
+    [189, 2482, 81, 39, -2, 0]
+    [271, 2482, 79, 39, -1, 0]
+    [351, 2482, 77, 39, 0, 0]
+}
+alternative_sprites(starship_launch_far_back_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [374, 4964, 2, 2, 0, 0]
+    [378, 4964, 162, 78, -4, 0]
+    [542, 4964, 158, 78, -2, 0]
+    [702, 4964, 154, 78, 0, 0]
+}
+alternative_sprites(starship_launch_far_back_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [748, 9928, 4, 4, 0, 0]
+    [756, 9928, 324, 156, -8, 0]
+    [1084, 9928, 316, 156, -4, 0]
+    [1404, 9928, 308, 156, 0, 0]
+}
+spriteset(starship_launch_far_front_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [429, 2482, 1, 1, 0, 0]
+    [431, 2482, 63, 25, 2, 20]
+    [0, 2522, 64, 25, 1, 20]
+    [65, 2522, 66, 25, 0, 20]
+}
+alternative_sprites(starship_launch_far_front_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [858, 4964, 2, 2, 0, 0]
+    [862, 4964, 126, 50, 4, 40]
+    [0, 5044, 128, 50, 2, 40]
+    [130, 5044, 132, 50, 0, 40]
+}
+alternative_sprites(starship_launch_far_front_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1716, 9928, 4, 4, 0, 0]
+    [1724, 9928, 252, 100, 8, 80]
+    [0, 10088, 256, 100, 4, 80]
+    [260, 10088, 264, 100, 0, 80]
+}
+spriteset(starship_launch_far_burn_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [132, 2522, 1, 1, 0, 0]
+    [134, 2522, 18, 23, 25, 4]
+    [153, 2522, 20, 23, 24, 4]
+    [174, 2522, 18, 23, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [264, 5044, 2, 2, 0, 0]
+    [268, 5044, 36, 46, 50, 8]
+    [306, 5044, 40, 46, 48, 8]
+    [348, 5044, 36, 46, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [528, 10088, 4, 4, 0, 0]
+    [536, 10088, 72, 92, 100, 16]
+    [612, 10088, 80, 92, 96, 16]
+    [696, 10088, 72, 92, 100, 16]
+}
+spriteset(starship_launch_far_back_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [193, 2522, 1, 1, 0, 0]
+    [195, 2522, 84, 41, -3, 3]
+    [280, 2522, 82, 41, -2, 3]
+    [363, 2522, 81, 41, -2, 3]
+}
+alternative_sprites(starship_launch_far_back_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [386, 5044, 2, 2, 0, 0]
+    [390, 5044, 168, 82, -6, 6]
+    [560, 5044, 164, 82, -4, 6]
+    [726, 5044, 162, 82, -4, 6]
+}
+alternative_sprites(starship_launch_far_back_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [772, 10088, 4, 4, 0, 0]
+    [780, 10088, 336, 164, -12, 12]
+    [1120, 10088, 328, 164, -8, 12]
+    [1452, 10088, 324, 164, -8, 12]
+}
+spriteset(starship_launch_far_front_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [445, 2522, 1, 1, 0, 0]
+    [0, 2564, 66, 25, 1, 24]
+    [67, 2564, 67, 25, 0, 24]
+    [135, 2564, 69, 25, -1, 24]
+}
+alternative_sprites(starship_launch_far_front_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [890, 5044, 2, 2, 0, 0]
+    [0, 5128, 132, 50, 2, 48]
+    [134, 5128, 134, 50, 0, 48]
+    [270, 5128, 138, 50, -2, 48]
+}
+alternative_sprites(starship_launch_far_front_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1780, 10088, 4, 4, 0, 0]
+    [0, 10256, 264, 100, 4, 96]
+    [268, 10256, 268, 100, 0, 96]
+    [540, 10256, 276, 100, -4, 96]
+}
+spriteset(starship_launch_far_burn_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [205, 2564, 1, 1, 0, 0]
+    [207, 2564, 18, 27, 25, 4]
+    [226, 2564, 20, 27, 24, 4]
+    [247, 2564, 18, 27, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [410, 5128, 2, 2, 0, 0]
+    [414, 5128, 36, 54, 50, 8]
+    [452, 5128, 40, 54, 48, 8]
+    [494, 5128, 36, 54, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [820, 10256, 4, 4, 0, 0]
+    [828, 10256, 72, 108, 100, 16]
+    [904, 10256, 80, 108, 96, 16]
+    [988, 10256, 72, 108, 100, 16]
+}
+spriteset(starship_launch_far_back_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [266, 2564, 1, 1, 0, 0]
+    [268, 2564, 88, 42, -5, 6]
+    [357, 2564, 86, 42, -4, 6]
+    [0, 2607, 84, 42, -3, 6]
+}
+alternative_sprites(starship_launch_far_back_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [532, 5128, 2, 2, 0, 0]
+    [536, 5128, 176, 84, -10, 12]
+    [714, 5128, 172, 84, -8, 12]
+    [0, 5214, 168, 84, -6, 12]
+}
+alternative_sprites(starship_launch_far_back_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1064, 10256, 4, 4, 0, 0]
+    [1072, 10256, 352, 168, -20, 24]
+    [1428, 10256, 344, 168, -16, 24]
+    [0, 10428, 336, 168, -12, 24]
+}
+spriteset(starship_launch_far_front_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [85, 2607, 1, 1, 0, 0]
+    [87, 2607, 68, 26, 0, 28]
+    [156, 2607, 69, 26, -1, 28]
+    [226, 2607, 71, 26, -2, 28]
+}
+alternative_sprites(starship_launch_far_front_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [170, 5214, 2, 2, 0, 0]
+    [174, 5214, 136, 52, 0, 56]
+    [312, 5214, 138, 52, -2, 56]
+    [452, 5214, 142, 52, -4, 56]
+}
+alternative_sprites(starship_launch_far_front_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [340, 10428, 4, 4, 0, 0]
+    [348, 10428, 272, 104, 0, 112]
+    [624, 10428, 276, 104, -4, 112]
+    [904, 10428, 284, 104, -8, 112]
+}
+spriteset(starship_launch_far_burn_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [298, 2607, 1, 1, 0, 0]
+    [300, 2607, 18, 31, 25, 4]
+    [319, 2607, 20, 31, 24, 4]
+    [340, 2607, 18, 31, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [596, 5214, 2, 2, 0, 0]
+    [600, 5214, 36, 62, 50, 8]
+    [638, 5214, 40, 62, 48, 8]
+    [680, 5214, 36, 62, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1192, 10428, 4, 4, 0, 0]
+    [1200, 10428, 72, 124, 100, 16]
+    [1276, 10428, 80, 124, 96, 16]
+    [1360, 10428, 72, 124, 100, 16]
+}
+spriteset(starship_launch_far_back_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [359, 2607, 1, 1, 0, 0]
+    [361, 2607, 91, 44, -6, 8]
+    [0, 2652, 89, 44, -5, 8]
+    [90, 2652, 87, 44, -4, 8]
+}
+alternative_sprites(starship_launch_far_back_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [718, 5214, 2, 2, 0, 0]
+    [722, 5214, 182, 88, -12, 16]
+    [0, 5304, 178, 88, -10, 16]
+    [180, 5304, 174, 88, -8, 16]
+}
+alternative_sprites(starship_launch_far_back_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1436, 10428, 4, 4, 0, 0]
+    [1444, 10428, 364, 176, -24, 32]
+    [0, 10608, 356, 176, -20, 32]
+    [360, 10608, 348, 176, -16, 32]
+}
+spriteset(starship_launch_far_front_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [178, 2652, 1, 1, 0, 0]
+    [180, 2652, 72, 26, -2, 32]
+    [253, 2652, 73, 26, -3, 32]
+    [327, 2652, 75, 26, -4, 32]
+}
+alternative_sprites(starship_launch_far_front_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [356, 5304, 2, 2, 0, 0]
+    [360, 5304, 144, 52, -4, 64]
+    [506, 5304, 146, 52, -6, 64]
+    [654, 5304, 150, 52, -8, 64]
+}
+alternative_sprites(starship_launch_far_front_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [712, 10608, 4, 4, 0, 0]
+    [720, 10608, 288, 104, -8, 128]
+    [1012, 10608, 292, 104, -12, 128]
+    [1308, 10608, 300, 104, -16, 128]
+}
+spriteset(starship_launch_far_burn_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [403, 2652, 1, 1, 0, 0]
+    [405, 2652, 18, 31, 25, 4]
+    [424, 2652, 20, 35, 24, 4]
+    [445, 2652, 18, 34, 25, 4]
+}
+alternative_sprites(starship_launch_far_burn_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [806, 5304, 2, 2, 0, 0]
+    [810, 5304, 36, 62, 50, 8]
+    [848, 5304, 40, 70, 48, 8]
+    [890, 5304, 36, 68, 50, 8]
+}
+alternative_sprites(starship_launch_far_burn_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1612, 10608, 4, 4, 0, 0]
+    [1620, 10608, 72, 124, 100, 16]
+    [1696, 10608, 80, 140, 96, 16]
+    [1780, 10608, 72, 136, 100, 16]
+}
+spriteset(starship_launch_far_back_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [464, 2652, 1, 1, 0, 0]
+    [0, 2697, 95, 45, -8, 11]
+    [96, 2697, 93, 45, -7, 11]
+    [190, 2697, 91, 45, -6, 11]
+}
+alternative_sprites(starship_launch_far_back_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [928, 5304, 2, 2, 0, 0]
+    [0, 5394, 190, 90, -16, 22]
+    [192, 5394, 186, 90, -14, 22]
+    [380, 5394, 182, 90, -12, 22]
+}
+alternative_sprites(starship_launch_far_back_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1856, 10608, 4, 4, 0, 0]
+    [0, 10788, 380, 180, -32, 44]
+    [384, 10788, 372, 180, -28, 44]
+    [760, 10788, 364, 180, -24, 44]
+}
+spriteset(starship_launch_far_front_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [282, 2697, 1, 1, 0, 0]
+    [284, 2697, 74, 27, -3, 36]
+    [359, 2697, 75, 27, -4, 36]
+    [0, 2743, 77, 27, -5, 36]
+}
+alternative_sprites(starship_launch_far_front_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [564, 5394, 2, 2, 0, 0]
+    [568, 5394, 148, 54, -6, 72]
+    [718, 5394, 150, 54, -8, 72]
+    [0, 5486, 154, 54, -10, 72]
+}
+alternative_sprites(starship_launch_far_front_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1128, 10788, 4, 4, 0, 0]
+    [1136, 10788, 296, 108, -12, 144]
+    [1436, 10788, 300, 108, -16, 144]
+    [0, 10972, 308, 108, -20, 144]
+}
+spriteset(starship_launch_far_back_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 2743, 1, 1, 0, 0]
+    [80, 2743, 97, 47, -9, 14]
+    [178, 2743, 95, 47, -8, 14]
+    [274, 2743, 93, 47, -7, 14]
+}
+alternative_sprites(starship_launch_far_back_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 5486, 2, 2, 0, 0]
+    [160, 5486, 194, 94, -18, 28]
+    [356, 5486, 190, 94, -16, 28]
+    [548, 5486, 186, 94, -14, 28]
+}
+alternative_sprites(starship_launch_far_back_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 10972, 4, 4, 0, 0]
+    [320, 10972, 388, 188, -36, 56]
+    [712, 10972, 380, 188, -32, 56]
+    [1096, 10972, 372, 188, -28, 56]
+}
+spriteset(starship_launch_far_front_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [368, 2743, 1, 1, 0, 0]
+    [370, 2743, 77, 28, -5, 40]
+    [0, 2791, 78, 28, -6, 40]
+    [79, 2791, 80, 28, -7, 40]
+}
+alternative_sprites(starship_launch_far_front_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [736, 5486, 2, 2, 0, 0]
+    [740, 5486, 154, 56, -10, 80]
+    [0, 5582, 156, 56, -12, 80]
+    [158, 5582, 160, 56, -14, 80]
+}
+alternative_sprites(starship_launch_far_front_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1472, 10972, 4, 4, 0, 0]
+    [1480, 10972, 308, 112, -20, 160]
+    [0, 11164, 312, 112, -24, 160]
+    [316, 11164, 320, 112, -28, 160]
+}
+spriteset(starship_launch_far_back_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [160, 2791, 1, 1, 0, 0]
+    [162, 2791, 101, 49, -11, 16]
+    [264, 2791, 99, 49, -10, 16]
+    [364, 2791, 97, 49, -9, 16]
+}
+alternative_sprites(starship_launch_far_back_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [320, 5582, 2, 2, 0, 0]
+    [324, 5582, 202, 98, -22, 32]
+    [528, 5582, 198, 98, -20, 32]
+    [728, 5582, 194, 98, -18, 32]
+}
+alternative_sprites(starship_launch_far_back_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [640, 11164, 4, 4, 0, 0]
+    [648, 11164, 404, 196, -44, 64]
+    [1056, 11164, 396, 196, -40, 64]
+    [1456, 11164, 388, 196, -36, 64]
+}
+spriteset(starship_launch_far_front_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [462, 2791, 1, 1, 0, 0]
+    [0, 2841, 79, 28, -6, 44]
+    [80, 2841, 81, 28, -7, 44]
+    [162, 2841, 83, 28, -8, 44]
+}
+alternative_sprites(starship_launch_far_front_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [924, 5582, 2, 2, 0, 0]
+    [0, 5682, 158, 56, -12, 88]
+    [160, 5682, 162, 56, -14, 88]
+    [324, 5682, 166, 56, -16, 88]
+}
+alternative_sprites(starship_launch_far_front_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1848, 11164, 4, 4, 0, 0]
+    [0, 11364, 316, 112, -24, 176]
+    [320, 11364, 324, 112, -28, 176]
+    [648, 11364, 332, 112, -32, 176]
+}
+spriteset(starship_launch_far_body_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [246, 2841, 18, 116, 25, -110]
+}
+alternative_sprites(starship_launch_far_body_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [492, 5682, 36, 232, 50, -220]
+}
+alternative_sprites(starship_launch_far_body_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [984, 11364, 72, 464, 100, -440]
+}
+spriteset(starship_launch_far_flame_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [265, 2841, 1, 1, 0, 0]
+    [267, 2841, 18, 31, 25, 4]
+    [286, 2841, 20, 38, 24, 4]
+    [307, 2841, 18, 34, 25, 4]
+}
+alternative_sprites(starship_launch_far_flame_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [530, 5682, 2, 2, 0, 0]
+    [534, 5682, 36, 62, 50, 8]
+    [572, 5682, 40, 76, 48, 8]
+    [614, 5682, 36, 68, 50, 8]
+}
+alternative_sprites(starship_launch_far_flame_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1060, 11364, 4, 4, 0, 0]
+    [1068, 11364, 72, 124, 100, 16]
+    [1144, 11364, 80, 152, 96, 16]
+    [1228, 11364, 72, 136, 100, 16]
+}
+spriteset(starship_launch_far_body_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [326, 2841, 18, 116, 24, -112]
+}
+alternative_sprites(starship_launch_far_body_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [652, 5682, 36, 232, 48, -224]
+}
+alternative_sprites(starship_launch_far_body_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1304, 11364, 72, 464, 96, -448]
+}
+spriteset(starship_launch_far_flame_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [345, 2841, 1, 1, 0, 0]
+    [347, 2841, 18, 31, 24, 2]
+    [366, 2841, 20, 38, 23, 2]
+    [387, 2841, 18, 34, 24, 2]
+}
+alternative_sprites(starship_launch_far_flame_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [690, 5682, 2, 2, 0, 0]
+    [694, 5682, 36, 62, 48, 4]
+    [732, 5682, 40, 76, 46, 4]
+    [774, 5682, 36, 68, 48, 4]
+}
+alternative_sprites(starship_launch_far_flame_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1380, 11364, 4, 4, 0, 0]
+    [1388, 11364, 72, 124, 96, 8]
+    [1464, 11364, 80, 152, 92, 8]
+    [1548, 11364, 72, 136, 96, 8]
+}
+spriteset(starship_launch_far_body_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [406, 2841, 18, 116, 23, -115]
+}
+alternative_sprites(starship_launch_far_body_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [812, 5682, 36, 232, 46, -230]
+}
+alternative_sprites(starship_launch_far_body_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1624, 11364, 72, 464, 92, -460]
+}
+spriteset(starship_launch_far_flame_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [425, 2841, 1, 1, 0, 0]
+    [427, 2841, 18, 31, 23, -1]
+    [446, 2841, 20, 38, 22, -1]
+    [467, 2841, 18, 34, 23, -1]
+}
+alternative_sprites(starship_launch_far_flame_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [850, 5682, 2, 2, 0, 0]
+    [854, 5682, 36, 62, 46, -2]
+    [892, 5682, 40, 76, 44, -2]
+    [934, 5682, 36, 68, 46, -2]
+}
+alternative_sprites(starship_launch_far_flame_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1700, 11364, 4, 4, 0, 0]
+    [1708, 11364, 72, 124, 92, -4]
+    [1784, 11364, 80, 152, 88, -4]
+    [1868, 11364, 72, 136, 92, -4]
+}
+spriteset(starship_launch_far_body_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [486, 2841, 18, 116, 22, -117]
+}
+alternative_sprites(starship_launch_far_body_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [972, 5682, 36, 232, 44, -234]
+}
+alternative_sprites(starship_launch_far_body_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1944, 11364, 72, 464, 88, -468]
+}
+spriteset(starship_launch_far_flame_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [505, 2841, 1, 1, 0, 0]
+    [0, 2958, 18, 31, 22, -3]
+    [19, 2958, 20, 38, 21, -3]
+    [40, 2958, 18, 34, 22, -3]
+}
+alternative_sprites(starship_launch_far_flame_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [1010, 5682, 2, 2, 0, 0]
+    [0, 5916, 36, 62, 44, -6]
+    [38, 5916, 40, 76, 42, -6]
+    [80, 5916, 36, 68, 44, -6]
+}
+alternative_sprites(starship_launch_far_flame_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [2020, 11364, 4, 4, 0, 0]
+    [0, 11832, 72, 124, 88, -12]
+    [76, 11832, 80, 152, 84, -12]
+    [160, 11832, 72, 136, 88, -12]
+}
+spriteset(starship_launch_far_body_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [59, 2958, 18, 116, 21, -119]
+}
+alternative_sprites(starship_launch_far_body_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [118, 5916, 36, 232, 42, -238]
+}
+alternative_sprites(starship_launch_far_body_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [236, 11832, 72, 464, 84, -476]
+}
+spriteset(starship_launch_far_flame_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 2958, 1, 1, 0, 0]
+    [80, 2958, 18, 31, 21, -5]
+    [99, 2958, 20, 38, 20, -5]
+    [120, 2958, 18, 34, 21, -5]
+}
+alternative_sprites(starship_launch_far_flame_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 5916, 2, 2, 0, 0]
+    [160, 5916, 36, 62, 42, -10]
+    [198, 5916, 40, 76, 40, -10]
+    [240, 5916, 36, 68, 42, -10]
+}
+alternative_sprites(starship_launch_far_flame_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 11832, 4, 4, 0, 0]
+    [320, 11832, 72, 124, 84, -20]
+    [396, 11832, 80, 152, 80, -20]
+    [480, 11832, 72, 136, 84, -20]
+}
+spriteset(starship_launch_far_body_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [139, 2958, 18, 116, 20, -122]
+}
+alternative_sprites(starship_launch_far_body_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [278, 5916, 36, 232, 40, -244]
+}
+alternative_sprites(starship_launch_far_body_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [556, 11832, 72, 464, 80, -488]
+}
+spriteset(starship_launch_far_flame_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [158, 2958, 1, 1, 0, 0]
+    [160, 2958, 18, 31, 20, -8]
+    [179, 2958, 20, 38, 19, -8]
+    [200, 2958, 18, 34, 20, -8]
+}
+alternative_sprites(starship_launch_far_flame_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [316, 5916, 2, 2, 0, 0]
+    [320, 5916, 36, 62, 40, -16]
+    [358, 5916, 40, 76, 38, -16]
+    [400, 5916, 36, 68, 40, -16]
+}
+alternative_sprites(starship_launch_far_flame_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [632, 11832, 4, 4, 0, 0]
+    [640, 11832, 72, 124, 80, -32]
+    [716, 11832, 80, 152, 76, -32]
+    [800, 11832, 72, 136, 80, -32]
+}
+spriteset(starship_launch_far_body_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [219, 2958, 18, 116, 18, -124]
+}
+alternative_sprites(starship_launch_far_body_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [438, 5916, 36, 232, 36, -248]
+}
+alternative_sprites(starship_launch_far_body_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [876, 11832, 72, 464, 72, -496]
+}
+spriteset(starship_launch_far_flame_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [238, 2958, 1, 1, 0, 0]
+    [240, 2958, 18, 31, 18, -10]
+    [259, 2958, 20, 38, 17, -10]
+    [280, 2958, 18, 34, 18, -10]
+}
+alternative_sprites(starship_launch_far_flame_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [476, 5916, 2, 2, 0, 0]
+    [480, 5916, 36, 62, 36, -20]
+    [518, 5916, 40, 76, 34, -20]
+    [560, 5916, 36, 68, 36, -20]
+}
+alternative_sprites(starship_launch_far_flame_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [952, 11832, 4, 4, 0, 0]
+    [960, 11832, 72, 124, 72, -40]
+    [1036, 11832, 80, 152, 68, -40]
+    [1120, 11832, 72, 136, 72, -40]
+}
+spriteset(starship_launch_far_body_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [299, 2958, 18, 116, 17, -127]
+}
+alternative_sprites(starship_launch_far_body_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [598, 5916, 36, 232, 34, -254]
+}
+alternative_sprites(starship_launch_far_body_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1196, 11832, 72, 464, 68, -508]
+}
+spriteset(starship_launch_far_flame_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [318, 2958, 1, 1, 0, 0]
+    [320, 2958, 18, 31, 17, -13]
+    [339, 2958, 20, 38, 16, -13]
+    [360, 2958, 18, 34, 17, -13]
+}
+alternative_sprites(starship_launch_far_flame_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [636, 5916, 2, 2, 0, 0]
+    [640, 5916, 36, 62, 34, -26]
+    [678, 5916, 40, 76, 32, -26]
+    [720, 5916, 36, 68, 34, -26]
+}
+alternative_sprites(starship_launch_far_flame_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1272, 11832, 4, 4, 0, 0]
+    [1280, 11832, 72, 124, 68, -52]
+    [1356, 11832, 80, 152, 64, -52]
+    [1440, 11832, 72, 136, 68, -52]
+}
+spriteset(starship_launch_far_body_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [379, 2958, 18, 116, 16, -129]
+}
+alternative_sprites(starship_launch_far_body_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [758, 5916, 36, 232, 32, -258]
+}
+alternative_sprites(starship_launch_far_body_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1516, 11832, 72, 464, 64, -516]
+}
+spriteset(starship_launch_far_flame_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [398, 2958, 1, 1, 0, 0]
+    [400, 2958, 18, 31, 16, -15]
+    [419, 2958, 20, 38, 15, -15]
+    [440, 2958, 18, 34, 16, -15]
+}
+alternative_sprites(starship_launch_far_flame_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [796, 5916, 2, 2, 0, 0]
+    [800, 5916, 36, 62, 32, -30]
+    [838, 5916, 40, 76, 30, -30]
+    [880, 5916, 36, 68, 32, -30]
+}
+alternative_sprites(starship_launch_far_flame_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1592, 11832, 4, 4, 0, 0]
+    [1600, 11832, 72, 124, 64, -60]
+    [1676, 11832, 80, 152, 60, -60]
+    [1760, 11832, 72, 136, 64, -60]
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far_body, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_launch_far_body_0;
+    1: starship_launch_far_body_1;
+    2: starship_launch_far_body_2;
+    3: starship_launch_far_body_3;
+    4: starship_launch_far_body_4;
+    5: starship_launch_far_body_5;
+    6: starship_launch_far_body_6;
+    7: starship_launch_far_body_7;
+    8: starship_launch_far_body_8;
+    starship_launch_far_body_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far_flame, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_launch_far_flame_0;
+    1: starship_launch_far_flame_1;
+    2: starship_launch_far_flame_2;
+    3: starship_launch_far_flame_3;
+    4: starship_launch_far_flame_4;
+    5: starship_launch_far_flame_5;
+    6: starship_launch_far_flame_6;
+    7: starship_launch_far_flame_7;
+    8: starship_launch_far_flame_8;
+    starship_launch_far_flame_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far_burn, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_far_burn_0;
+    1: starship_launch_far_burn_1;
+    2: starship_launch_far_burn_2;
+    3: starship_launch_far_burn_3;
+    4: starship_launch_far_burn_4;
+    5: starship_launch_far_burn_5;
+    6: starship_launch_far_burn_6;
+    7: starship_launch_far_burn_7;
+    8: starship_launch_far_burn_8;
+    starship_launch_far_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far_back, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_far_back_0;
+    1: starship_launch_far_back_1;
+    2: starship_launch_far_back_2;
+    3: starship_launch_far_back_3;
+    4: starship_launch_far_back_4;
+    5: starship_launch_far_back_5;
+    6: starship_launch_far_back_6;
+    7: starship_launch_far_back_7;
+    8: starship_launch_far_back_8;
+    9: starship_launch_far_back_9;
+    10: starship_launch_far_back_10;
+    11: starship_launch_far_back_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far_front, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_launch_far_front_0;
+    1: starship_launch_far_front_1;
+    2: starship_launch_far_front_2;
+    3: starship_launch_far_front_3;
+    4: starship_launch_far_front_4;
+    5: starship_launch_far_front_5;
+    6: starship_launch_far_front_6;
+    7: starship_launch_far_front_7;
+    8: starship_launch_far_front_8;
+    9: starship_launch_far_front_9;
+    10: starship_launch_far_front_10;
+    11: starship_launch_far_front_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_launch_far, getbits(extra_callback_info1, 8, 8)) {
+    0: starship_launch_far_back;
+    1: starship_launch_far_burn;
+    2: starship_launch_far_body;
+    starship_launch_far_front;
+}
+spriteset(starship_landing_back_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [459, 2958, 1, 1, 0, 0]
+    [0, 3075, 64, 32, -32, -28]
+    [65, 3075, 62, 32, -31, -28]
+    [128, 3075, 61, 32, -31, -28]
+}
+alternative_sprites(starship_landing_back_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [918, 5916, 2, 2, 0, 0]
+    [0, 6150, 128, 64, -64, -56]
+    [130, 6150, 124, 64, -62, -56]
+    [256, 6150, 122, 64, -62, -56]
+}
+alternative_sprites(starship_landing_back_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1836, 11832, 4, 4, 0, 0]
+    [0, 12300, 256, 128, -128, -112]
+    [260, 12300, 248, 128, -124, -112]
+    [512, 12300, 244, 128, -124, -112]
+}
+spriteset(starship_landing_front_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [190, 3075, 1, 1, 0, 0]
+    [192, 3075, 48, 21, -27, -14]
+    [241, 3075, 49, 21, -28, -14]
+    [291, 3075, 51, 21, -29, -14]
+}
+alternative_sprites(starship_landing_front_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [380, 6150, 2, 2, 0, 0]
+    [384, 6150, 96, 42, -54, -28]
+    [482, 6150, 98, 42, -56, -28]
+    [582, 6150, 102, 42, -58, -28]
+}
+alternative_sprites(starship_landing_front_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [760, 12300, 4, 4, 0, 0]
+    [768, 12300, 192, 84, -108, -56]
+    [964, 12300, 196, 84, -112, -56]
+    [1164, 12300, 204, 84, -116, -56]
+}
+spriteset(starship_landing_burn_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [343, 3075, 1, 1, 0, 0]
+    [345, 3075, 16, 3, -11, -11]
+    [362, 3075, 16, 3, -11, -11]
+    [379, 3075, 16, 3, -11, -11]
+}
+alternative_sprites(starship_landing_burn_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [686, 6150, 2, 2, 0, 0]
+    [690, 6150, 32, 6, -22, -22]
+    [724, 6150, 32, 6, -22, -22]
+    [758, 6150, 32, 6, -22, -22]
+}
+alternative_sprites(starship_landing_burn_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1372, 12300, 4, 4, 0, 0]
+    [1380, 12300, 64, 12, -44, -44]
+    [1448, 12300, 64, 12, -44, -44]
+    [1516, 12300, 64, 12, -44, -44]
+}
+spriteset(starship_landing_back_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [396, 3075, 1, 1, 0, 0]
+    [398, 3075, 67, 33, -33, -25]
+    [0, 3109, 65, 33, -32, -25]
+    [66, 3109, 65, 33, -33, -25]
+}
+alternative_sprites(starship_landing_back_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [792, 6150, 2, 2, 0, 0]
+    [796, 6150, 134, 66, -66, -50]
+    [0, 6218, 130, 66, -64, -50]
+    [132, 6218, 130, 66, -66, -50]
+}
+alternative_sprites(starship_landing_back_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1584, 12300, 4, 4, 0, 0]
+    [1592, 12300, 268, 132, -132, -100]
+    [0, 12436, 260, 132, -128, -100]
+    [264, 12436, 260, 132, -132, -100]
+}
+spriteset(starship_landing_front_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [132, 3109, 1, 1, 0, 0]
+    [134, 3109, 52, 21, -29, -10]
+    [187, 3109, 53, 21, -30, -10]
+    [241, 3109, 55, 21, -31, -10]
+}
+alternative_sprites(starship_landing_front_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [264, 6218, 2, 2, 0, 0]
+    [268, 6218, 104, 42, -58, -20]
+    [374, 6218, 106, 42, -60, -20]
+    [482, 6218, 110, 42, -62, -20]
+}
+alternative_sprites(starship_landing_front_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [528, 12436, 4, 4, 0, 0]
+    [536, 12436, 208, 84, -116, -40]
+    [748, 12436, 212, 84, -120, -40]
+    [964, 12436, 220, 84, -124, -40]
+}
+spriteset(starship_landing_burn_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [297, 3109, 1, 1, 0, 0]
+    [299, 3109, 18, 7, -12, -11]
+    [318, 3109, 19, 7, -13, -11]
+    [338, 3109, 18, 7, -12, -11]
+}
+alternative_sprites(starship_landing_burn_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [594, 6218, 2, 2, 0, 0]
+    [598, 6218, 36, 14, -24, -22]
+    [636, 6218, 38, 14, -26, -22]
+    [676, 6218, 36, 14, -24, -22]
+}
+alternative_sprites(starship_landing_burn_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1188, 12436, 4, 4, 0, 0]
+    [1196, 12436, 72, 28, -48, -44]
+    [1272, 12436, 76, 28, -52, -44]
+    [1352, 12436, 72, 28, -48, -44]
+}
+spriteset(starship_landing_back_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [357, 3109, 1, 1, 0, 0]
+    [359, 3109, 71, 35, -35, -23]
+    [431, 3109, 69, 35, -34, -23]
+    [0, 3145, 68, 35, -34, -23]
+}
+alternative_sprites(starship_landing_back_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [714, 6218, 2, 2, 0, 0]
+    [718, 6218, 142, 70, -70, -46]
+    [862, 6218, 138, 70, -68, -46]
+    [0, 6290, 136, 70, -68, -46]
+}
+alternative_sprites(starship_landing_back_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1428, 12436, 4, 4, 0, 0]
+    [1436, 12436, 284, 140, -140, -92]
+    [1724, 12436, 276, 140, -136, -92]
+    [0, 12580, 272, 140, -136, -92]
+}
+spriteset(starship_landing_front_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [69, 3145, 1, 1, 0, 0]
+    [71, 3145, 54, 22, -30, -6]
+    [126, 3145, 55, 22, -31, -6]
+    [182, 3145, 57, 22, -32, -6]
+}
+alternative_sprites(starship_landing_front_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [138, 6290, 2, 2, 0, 0]
+    [142, 6290, 108, 44, -60, -12]
+    [252, 6290, 110, 44, -62, -12]
+    [364, 6290, 114, 44, -64, -12]
+}
+alternative_sprites(starship_landing_front_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [276, 12580, 4, 4, 0, 0]
+    [284, 12580, 216, 88, -120, -24]
+    [504, 12580, 220, 88, -124, -24]
+    [728, 12580, 228, 88, -128, -24]
+}
+spriteset(starship_landing_burn_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [240, 3145, 1, 1, 0, 0]
+    [242, 3145, 18, 11, -12, -11]
+    [261, 3145, 20, 11, -13, -11]
+    [282, 3145, 18, 11, -12, -11]
+}
+alternative_sprites(starship_landing_burn_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [480, 6290, 2, 2, 0, 0]
+    [484, 6290, 36, 22, -24, -22]
+    [522, 6290, 40, 22, -26, -22]
+    [564, 6290, 36, 22, -24, -22]
+}
+alternative_sprites(starship_landing_burn_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [960, 12580, 4, 4, 0, 0]
+    [968, 12580, 72, 44, -48, -44]
+    [1044, 12580, 80, 44, -52, -44]
+    [1128, 12580, 72, 44, -48, -44]
+}
+spriteset(starship_landing_back_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [301, 3145, 1, 1, 0, 0]
+    [303, 3145, 74, 36, -36, -20]
+    [378, 3145, 72, 36, -35, -20]
+    [0, 3182, 71, 36, -35, -20]
+}
+alternative_sprites(starship_landing_back_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [602, 6290, 2, 2, 0, 0]
+    [606, 6290, 148, 72, -72, -40]
+    [756, 6290, 144, 72, -70, -40]
+    [0, 6364, 142, 72, -70, -40]
+}
+alternative_sprites(starship_landing_back_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1204, 12580, 4, 4, 0, 0]
+    [1212, 12580, 296, 144, -144, -80]
+    [1512, 12580, 288, 144, -140, -80]
+    [0, 12728, 284, 144, -140, -80]
+}
+spriteset(starship_landing_front_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [72, 3182, 1, 1, 0, 0]
+    [74, 3182, 58, 23, -32, -2]
+    [133, 3182, 59, 23, -33, -2]
+    [193, 3182, 61, 23, -34, -2]
+}
+alternative_sprites(starship_landing_front_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [144, 6364, 2, 2, 0, 0]
+    [148, 6364, 116, 46, -64, -4]
+    [266, 6364, 118, 46, -66, -4]
+    [386, 6364, 122, 46, -68, -4]
+}
+alternative_sprites(starship_landing_front_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [288, 12728, 4, 4, 0, 0]
+    [296, 12728, 232, 92, -128, -8]
+    [532, 12728, 236, 92, -132, -8]
+    [772, 12728, 244, 92, -136, -8]
+}
+spriteset(starship_landing_burn_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [255, 3182, 1, 1, 0, 0]
+    [257, 3182, 18, 15, -12, -11]
+    [276, 3182, 20, 15, -13, -11]
+    [297, 3182, 18, 15, -12, -11]
+}
+alternative_sprites(starship_landing_burn_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [510, 6364, 2, 2, 0, 0]
+    [514, 6364, 36, 30, -24, -22]
+    [552, 6364, 40, 30, -26, -22]
+    [594, 6364, 36, 30, -24, -22]
+}
+alternative_sprites(starship_landing_burn_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1020, 12728, 4, 4, 0, 0]
+    [1028, 12728, 72, 60, -48, -44]
+    [1104, 12728, 80, 60, -52, -44]
+    [1188, 12728, 72, 60, -48, -44]
+}
+spriteset(starship_landing_back_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [316, 3182, 1, 1, 0, 0]
+    [318, 3182, 78, 37, -38, -17]
+    [397, 3182, 76, 37, -37, -17]
+    [0, 3220, 74, 37, -36, -17]
+}
+alternative_sprites(starship_landing_back_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [632, 6364, 2, 2, 0, 0]
+    [636, 6364, 156, 74, -76, -34]
+    [794, 6364, 152, 74, -74, -34]
+    [0, 6440, 148, 74, -72, -34]
+}
+alternative_sprites(starship_landing_back_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1264, 12728, 4, 4, 0, 0]
+    [1272, 12728, 312, 148, -152, -68]
+    [1588, 12728, 304, 148, -148, -68]
+    [0, 12880, 296, 148, -144, -68]
+}
+spriteset(starship_landing_front_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [75, 3220, 1, 1, 0, 0]
+    [77, 3220, 60, 23, -33, 2]
+    [138, 3220, 61, 23, -34, 2]
+    [200, 3220, 63, 23, -35, 2]
+}
+alternative_sprites(starship_landing_front_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [150, 6440, 2, 2, 0, 0]
+    [154, 6440, 120, 46, -66, 4]
+    [276, 6440, 122, 46, -68, 4]
+    [400, 6440, 126, 46, -70, 4]
+}
+alternative_sprites(starship_landing_front_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [300, 12880, 4, 4, 0, 0]
+    [308, 12880, 240, 92, -132, 8]
+    [552, 12880, 244, 92, -136, 8]
+    [800, 12880, 252, 92, -140, 8]
+}
+spriteset(starship_landing_burn_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [264, 3220, 1, 1, 0, 0]
+    [266, 3220, 18, 19, -12, -11]
+    [285, 3220, 20, 19, -13, -11]
+    [306, 3220, 18, 19, -12, -11]
+}
+alternative_sprites(starship_landing_burn_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [528, 6440, 2, 2, 0, 0]
+    [532, 6440, 36, 38, -24, -22]
+    [570, 6440, 40, 38, -26, -22]
+    [612, 6440, 36, 38, -24, -22]
+}
+alternative_sprites(starship_landing_burn_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1056, 12880, 4, 4, 0, 0]
+    [1064, 12880, 72, 76, -48, -44]
+    [1140, 12880, 80, 76, -52, -44]
+    [1224, 12880, 72, 76, -48, -44]
+}
+spriteset(starship_landing_back_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [325, 3220, 1, 1, 0, 0]
+    [327, 3220, 81, 39, -39, -15]
+    [409, 3220, 79, 39, -38, -15]
+    [0, 3260, 77, 39, -37, -15]
+}
+alternative_sprites(starship_landing_back_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [650, 6440, 2, 2, 0, 0]
+    [654, 6440, 162, 78, -78, -30]
+    [818, 6440, 158, 78, -76, -30]
+    [0, 6520, 154, 78, -74, -30]
+}
+alternative_sprites(starship_landing_back_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1300, 12880, 4, 4, 0, 0]
+    [1308, 12880, 324, 156, -156, -60]
+    [1636, 12880, 316, 156, -152, -60]
+    [0, 13040, 308, 156, -148, -60]
+}
+spriteset(starship_landing_front_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 3260, 1, 1, 0, 0]
+    [80, 3260, 63, 25, -35, 5]
+    [144, 3260, 64, 25, -36, 5]
+    [209, 3260, 66, 25, -37, 5]
+}
+alternative_sprites(starship_landing_front_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 6520, 2, 2, 0, 0]
+    [160, 6520, 126, 50, -70, 10]
+    [288, 6520, 128, 50, -72, 10]
+    [418, 6520, 132, 50, -74, 10]
+}
+alternative_sprites(starship_landing_front_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 13040, 4, 4, 0, 0]
+    [320, 13040, 252, 100, -140, 20]
+    [576, 13040, 256, 100, -144, 20]
+    [836, 13040, 264, 100, -148, 20]
+}
+spriteset(starship_landing_burn_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [276, 3260, 1, 1, 0, 0]
+    [278, 3260, 18, 23, -12, -11]
+    [297, 3260, 20, 23, -13, -11]
+    [318, 3260, 18, 23, -12, -11]
+}
+alternative_sprites(starship_landing_burn_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [552, 6520, 2, 2, 0, 0]
+    [556, 6520, 36, 46, -24, -22]
+    [594, 6520, 40, 46, -26, -22]
+    [636, 6520, 36, 46, -24, -22]
+}
+alternative_sprites(starship_landing_burn_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1104, 13040, 4, 4, 0, 0]
+    [1112, 13040, 72, 92, -48, -44]
+    [1188, 13040, 80, 92, -52, -44]
+    [1272, 13040, 72, 92, -48, -44]
+}
+spriteset(starship_landing_back_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [337, 3260, 1, 1, 0, 0]
+    [339, 3260, 84, 41, -40, -12]
+    [424, 3260, 82, 41, -39, -12]
+    [0, 3302, 81, 41, -39, -12]
+}
+alternative_sprites(starship_landing_back_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [674, 6520, 2, 2, 0, 0]
+    [678, 6520, 168, 82, -80, -24]
+    [848, 6520, 164, 82, -78, -24]
+    [0, 6604, 162, 82, -78, -24]
+}
+alternative_sprites(starship_landing_back_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1348, 13040, 4, 4, 0, 0]
+    [1356, 13040, 336, 164, -160, -48]
+    [1696, 13040, 328, 164, -156, -48]
+    [0, 13208, 324, 164, -156, -48]
+}
+spriteset(starship_landing_front_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [82, 3302, 1, 1, 0, 0]
+    [84, 3302, 66, 25, -36, 9]
+    [151, 3302, 67, 25, -37, 9]
+    [219, 3302, 69, 25, -38, 9]
+}
+alternative_sprites(starship_landing_front_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [164, 6604, 2, 2, 0, 0]
+    [168, 6604, 132, 50, -72, 18]
+    [302, 6604, 134, 50, -74, 18]
+    [438, 6604, 138, 50, -76, 18]
+}
+alternative_sprites(starship_landing_front_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [328, 13208, 4, 4, 0, 0]
+    [336, 13208, 264, 100, -144, 36]
+    [604, 13208, 268, 100, -148, 36]
+    [876, 13208, 276, 100, -152, 36]
+}
+spriteset(starship_landing_burn_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [289, 3302, 1, 1, 0, 0]
+    [291, 3302, 18, 27, -12, -11]
+    [310, 3302, 20, 27, -13, -11]
+    [331, 3302, 18, 27, -12, -11]
+}
+alternative_sprites(starship_landing_burn_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [578, 6604, 2, 2, 0, 0]
+    [582, 6604, 36, 54, -24, -22]
+    [620, 6604, 40, 54, -26, -22]
+    [662, 6604, 36, 54, -24, -22]
+}
+alternative_sprites(starship_landing_burn_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1156, 13208, 4, 4, 0, 0]
+    [1164, 13208, 72, 108, -48, -44]
+    [1240, 13208, 80, 108, -52, -44]
+    [1324, 13208, 72, 108, -48, -44]
+}
+spriteset(starship_landing_back_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [350, 3302, 1, 1, 0, 0]
+    [352, 3302, 88, 42, -42, -9]
+    [0, 3345, 86, 42, -41, -9]
+    [87, 3345, 84, 42, -40, -9]
+}
+alternative_sprites(starship_landing_back_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [700, 6604, 2, 2, 0, 0]
+    [704, 6604, 176, 84, -84, -18]
+    [0, 6690, 172, 84, -82, -18]
+    [174, 6690, 168, 84, -80, -18]
+}
+alternative_sprites(starship_landing_back_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1400, 13208, 4, 4, 0, 0]
+    [1408, 13208, 352, 168, -168, -36]
+    [0, 13380, 344, 168, -164, -36]
+    [348, 13380, 336, 168, -160, -36]
+}
+spriteset(starship_landing_front_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [172, 3345, 1, 1, 0, 0]
+    [174, 3345, 68, 26, -37, 13]
+    [243, 3345, 69, 26, -38, 13]
+    [313, 3345, 71, 26, -39, 13]
+}
+alternative_sprites(starship_landing_front_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [344, 6690, 2, 2, 0, 0]
+    [348, 6690, 136, 52, -74, 26]
+    [486, 6690, 138, 52, -76, 26]
+    [626, 6690, 142, 52, -78, 26]
+}
+alternative_sprites(starship_landing_front_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [688, 13380, 4, 4, 0, 0]
+    [696, 13380, 272, 104, -148, 52]
+    [972, 13380, 276, 104, -152, 52]
+    [1252, 13380, 284, 104, -156, 52]
+}
+spriteset(starship_landing_burn_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [385, 3345, 1, 1, 0, 0]
+    [387, 3345, 18, 31, -12, -11]
+    [406, 3345, 20, 31, -13, -11]
+    [427, 3345, 18, 31, -12, -11]
+}
+alternative_sprites(starship_landing_burn_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [770, 6690, 2, 2, 0, 0]
+    [774, 6690, 36, 62, -24, -22]
+    [812, 6690, 40, 62, -26, -22]
+    [854, 6690, 36, 62, -24, -22]
+}
+alternative_sprites(starship_landing_burn_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1540, 13380, 4, 4, 0, 0]
+    [1548, 13380, 72, 124, -48, -44]
+    [1624, 13380, 80, 124, -52, -44]
+    [1708, 13380, 72, 124, -48, -44]
+}
+spriteset(starship_landing_back_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [446, 3345, 1, 1, 0, 0]
+    [0, 3388, 91, 44, -43, -7]
+    [92, 3388, 89, 44, -42, -7]
+    [182, 3388, 87, 44, -41, -7]
+}
+alternative_sprites(starship_landing_back_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [892, 6690, 2, 2, 0, 0]
+    [0, 6776, 182, 88, -86, -14]
+    [184, 6776, 178, 88, -84, -14]
+    [364, 6776, 174, 88, -82, -14]
+}
+alternative_sprites(starship_landing_back_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1784, 13380, 4, 4, 0, 0]
+    [0, 13552, 364, 176, -172, -28]
+    [368, 13552, 356, 176, -168, -28]
+    [728, 13552, 348, 176, -164, -28]
+}
+spriteset(starship_landing_front_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [270, 3388, 1, 1, 0, 0]
+    [272, 3388, 72, 26, -39, 17]
+    [345, 3388, 73, 26, -40, 17]
+    [419, 3388, 75, 26, -41, 17]
+}
+alternative_sprites(starship_landing_front_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [540, 6776, 2, 2, 0, 0]
+    [544, 6776, 144, 52, -78, 34]
+    [690, 6776, 146, 52, -80, 34]
+    [838, 6776, 150, 52, -82, 34]
+}
+alternative_sprites(starship_landing_front_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1080, 13552, 4, 4, 0, 0]
+    [1088, 13552, 288, 104, -156, 68]
+    [1380, 13552, 292, 104, -160, 68]
+    [1676, 13552, 300, 104, -164, 68]
+}
+spriteset(starship_landing_burn_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [495, 3388, 1, 1, 0, 0]
+    [0, 3433, 18, 31, -12, -11]
+    [19, 3433, 20, 35, -13, -11]
+    [40, 3433, 18, 34, -12, -11]
+}
+alternative_sprites(starship_landing_burn_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [990, 6776, 2, 2, 0, 0]
+    [0, 6866, 36, 62, -24, -22]
+    [38, 6866, 40, 70, -26, -22]
+    [80, 6866, 36, 68, -24, -22]
+}
+alternative_sprites(starship_landing_burn_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1980, 13552, 4, 4, 0, 0]
+    [0, 13732, 72, 124, -48, -44]
+    [76, 13732, 80, 140, -52, -44]
+    [160, 13732, 72, 136, -48, -44]
+}
+spriteset(starship_landing_back_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [59, 3433, 1, 1, 0, 0]
+    [61, 3433, 95, 45, -45, -4]
+    [157, 3433, 93, 45, -44, -4]
+    [251, 3433, 91, 45, -43, -4]
+}
+alternative_sprites(starship_landing_back_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [118, 6866, 2, 2, 0, 0]
+    [122, 6866, 190, 90, -90, -8]
+    [314, 6866, 186, 90, -88, -8]
+    [502, 6866, 182, 90, -86, -8]
+}
+alternative_sprites(starship_landing_back_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [236, 13732, 4, 4, 0, 0]
+    [244, 13732, 380, 180, -180, -16]
+    [628, 13732, 372, 180, -176, -16]
+    [1004, 13732, 364, 180, -172, -16]
+}
+spriteset(starship_landing_front_9, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [343, 3433, 1, 1, 0, 0]
+    [345, 3433, 74, 27, -40, 21]
+    [420, 3433, 75, 27, -41, 21]
+    [0, 3479, 77, 27, -42, 21]
+}
+alternative_sprites(starship_landing_front_9, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [686, 6866, 2, 2, 0, 0]
+    [690, 6866, 148, 54, -80, 42]
+    [840, 6866, 150, 54, -82, 42]
+    [0, 6958, 154, 54, -84, 42]
+}
+alternative_sprites(starship_landing_front_9, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1372, 13732, 4, 4, 0, 0]
+    [1380, 13732, 296, 108, -160, 84]
+    [1680, 13732, 300, 108, -164, 84]
+    [0, 13916, 308, 108, -168, 84]
+}
+spriteset(starship_landing_back_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 3479, 1, 1, 0, 0]
+    [80, 3479, 97, 47, -46, -1]
+    [178, 3479, 95, 47, -45, -1]
+    [274, 3479, 93, 47, -44, -1]
+}
+alternative_sprites(starship_landing_back_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 6958, 2, 2, 0, 0]
+    [160, 6958, 194, 94, -92, -2]
+    [356, 6958, 190, 94, -90, -2]
+    [548, 6958, 186, 94, -88, -2]
+}
+alternative_sprites(starship_landing_back_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 13916, 4, 4, 0, 0]
+    [320, 13916, 388, 188, -184, -4]
+    [712, 13916, 380, 188, -180, -4]
+    [1096, 13916, 372, 188, -176, -4]
+}
+spriteset(starship_landing_front_10, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [368, 3479, 1, 1, 0, 0]
+    [370, 3479, 77, 28, -42, 25]
+    [0, 3527, 78, 28, -43, 25]
+    [79, 3527, 80, 28, -44, 25]
+}
+alternative_sprites(starship_landing_front_10, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [736, 6958, 2, 2, 0, 0]
+    [740, 6958, 154, 56, -84, 50]
+    [0, 7054, 156, 56, -86, 50]
+    [158, 7054, 160, 56, -88, 50]
+}
+alternative_sprites(starship_landing_front_10, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1472, 13916, 4, 4, 0, 0]
+    [1480, 13916, 308, 112, -168, 100]
+    [0, 14108, 312, 112, -172, 100]
+    [316, 14108, 320, 112, -176, 100]
+}
+spriteset(starship_landing_back_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [160, 3527, 1, 1, 0, 0]
+    [162, 3527, 101, 49, -48, 1]
+    [264, 3527, 99, 49, -47, 1]
+    [364, 3527, 97, 49, -46, 1]
+}
+alternative_sprites(starship_landing_back_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [320, 7054, 2, 2, 0, 0]
+    [324, 7054, 202, 98, -96, 2]
+    [528, 7054, 198, 98, -94, 2]
+    [728, 7054, 194, 98, -92, 2]
+}
+alternative_sprites(starship_landing_back_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [640, 14108, 4, 4, 0, 0]
+    [648, 14108, 404, 196, -192, 4]
+    [1056, 14108, 396, 196, -188, 4]
+    [1456, 14108, 388, 196, -184, 4]
+}
+spriteset(starship_landing_front_11, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [462, 3527, 1, 1, 0, 0]
+    [0, 3577, 79, 28, -43, 29]
+    [80, 3577, 81, 28, -44, 29]
+    [162, 3577, 83, 28, -45, 29]
+}
+alternative_sprites(starship_landing_front_11, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [924, 7054, 2, 2, 0, 0]
+    [0, 7154, 158, 56, -86, 58]
+    [160, 7154, 162, 56, -88, 58]
+    [324, 7154, 166, 56, -90, 58]
+}
+alternative_sprites(starship_landing_front_11, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1848, 14108, 4, 4, 0, 0]
+    [0, 14308, 316, 112, -172, 116]
+    [320, 14308, 324, 112, -176, 116]
+    [648, 14308, 332, 112, -180, 116]
+}
+spriteset(starship_landing_body_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [246, 3577, 18, 116, -12, -125]
+}
+alternative_sprites(starship_landing_body_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [492, 7154, 36, 232, -24, -250]
+}
+alternative_sprites(starship_landing_body_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [984, 14308, 72, 464, -48, -500]
+}
+spriteset(starship_landing_flame_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [265, 3577, 1, 1, 0, 0]
+    [267, 3577, 18, 31, -12, -11]
+    [286, 3577, 20, 38, -13, -11]
+    [307, 3577, 18, 34, -12, -11]
+}
+alternative_sprites(starship_landing_flame_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [530, 7154, 2, 2, 0, 0]
+    [534, 7154, 36, 62, -24, -22]
+    [572, 7154, 40, 76, -26, -22]
+    [614, 7154, 36, 68, -24, -22]
+}
+alternative_sprites(starship_landing_flame_0, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1060, 14308, 4, 4, 0, 0]
+    [1068, 14308, 72, 124, -48, -44]
+    [1144, 14308, 80, 152, -52, -44]
+    [1228, 14308, 72, 136, -48, -44]
+}
+spriteset(starship_landing_body_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [326, 3577, 18, 116, -8, -126]
+}
+alternative_sprites(starship_landing_body_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [652, 7154, 36, 232, -16, -252]
+}
+alternative_sprites(starship_landing_body_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1304, 14308, 72, 464, -32, -504]
+}
+spriteset(starship_landing_flame_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [345, 3577, 1, 1, 0, 0]
+    [347, 3577, 18, 31, -8, -12]
+    [366, 3577, 20, 38, -9, -12]
+    [387, 3577, 18, 34, -8, -12]
+}
+alternative_sprites(starship_landing_flame_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [690, 7154, 2, 2, 0, 0]
+    [694, 7154, 36, 62, -16, -24]
+    [732, 7154, 40, 76, -18, -24]
+    [774, 7154, 36, 68, -16, -24]
+}
+alternative_sprites(starship_landing_flame_1, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1380, 14308, 4, 4, 0, 0]
+    [1388, 14308, 72, 124, -32, -48]
+    [1464, 14308, 80, 152, -36, -48]
+    [1548, 14308, 72, 136, -32, -48]
+}
+spriteset(starship_landing_body_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [406, 3577, 18, 116, -5, -126]
+}
+alternative_sprites(starship_landing_body_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [812, 7154, 36, 232, -10, -252]
+}
+alternative_sprites(starship_landing_body_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1624, 14308, 72, 464, -20, -504]
+}
+spriteset(starship_landing_flame_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [425, 3577, 1, 1, 0, 0]
+    [427, 3577, 18, 31, -5, -12]
+    [446, 3577, 20, 38, -6, -12]
+    [467, 3577, 18, 34, -5, -12]
+}
+alternative_sprites(starship_landing_flame_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [850, 7154, 2, 2, 0, 0]
+    [854, 7154, 36, 62, -10, -24]
+    [892, 7154, 40, 76, -12, -24]
+    [934, 7154, 36, 68, -10, -24]
+}
+alternative_sprites(starship_landing_flame_2, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1700, 14308, 4, 4, 0, 0]
+    [1708, 14308, 72, 124, -20, -48]
+    [1784, 14308, 80, 152, -24, -48]
+    [1868, 14308, 72, 136, -20, -48]
+}
+spriteset(starship_landing_body_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [486, 3577, 18, 116, -1, -127]
+}
+alternative_sprites(starship_landing_body_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [972, 7154, 36, 232, -2, -254]
+}
+alternative_sprites(starship_landing_body_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1944, 14308, 72, 464, -4, -508]
+}
+spriteset(starship_landing_flame_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [505, 3577, 1, 1, 0, 0]
+    [0, 3694, 18, 31, -1, -13]
+    [19, 3694, 20, 38, -2, -13]
+    [40, 3694, 18, 34, -1, -13]
+}
+alternative_sprites(starship_landing_flame_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [1010, 7154, 2, 2, 0, 0]
+    [0, 7388, 36, 62, -2, -26]
+    [38, 7388, 40, 76, -4, -26]
+    [80, 7388, 36, 68, -2, -26]
+}
+alternative_sprites(starship_landing_flame_3, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [2020, 14308, 4, 4, 0, 0]
+    [0, 14776, 72, 124, -4, -52]
+    [76, 14776, 80, 152, -8, -52]
+    [160, 14776, 72, 136, -4, -52]
+}
+spriteset(starship_landing_body_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [59, 3694, 18, 116, 2, -127]
+}
+alternative_sprites(starship_landing_body_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [118, 7388, 36, 232, 4, -254]
+}
+alternative_sprites(starship_landing_body_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [236, 14776, 72, 464, 8, -508]
+}
+spriteset(starship_landing_flame_4, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [78, 3694, 1, 1, 0, 0]
+    [80, 3694, 18, 31, 2, -13]
+    [99, 3694, 20, 38, 1, -13]
+    [120, 3694, 18, 34, 2, -13]
+}
+alternative_sprites(starship_landing_flame_4, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [156, 7388, 2, 2, 0, 0]
+    [160, 7388, 36, 62, 4, -26]
+    [198, 7388, 40, 76, 2, -26]
+    [240, 7388, 36, 68, 4, -26]
+}
+alternative_sprites(starship_landing_flame_4, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [312, 14776, 4, 4, 0, 0]
+    [320, 14776, 72, 124, 8, -52]
+    [396, 14776, 80, 152, 4, -52]
+    [480, 14776, 72, 136, 8, -52]
+}
+spriteset(starship_landing_body_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [139, 3694, 18, 116, 6, -128]
+}
+alternative_sprites(starship_landing_body_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [278, 7388, 36, 232, 12, -256]
+}
+alternative_sprites(starship_landing_body_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [556, 14776, 72, 464, 24, -512]
+}
+spriteset(starship_landing_flame_5, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [158, 3694, 1, 1, 0, 0]
+    [160, 3694, 18, 31, 6, -14]
+    [179, 3694, 20, 38, 5, -14]
+    [200, 3694, 18, 34, 6, -14]
+}
+alternative_sprites(starship_landing_flame_5, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [316, 7388, 2, 2, 0, 0]
+    [320, 7388, 36, 62, 12, -28]
+    [358, 7388, 40, 76, 10, -28]
+    [400, 7388, 36, 68, 12, -28]
+}
+alternative_sprites(starship_landing_flame_5, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [632, 14776, 4, 4, 0, 0]
+    [640, 14776, 72, 124, 24, -56]
+    [716, 14776, 80, 152, 20, -56]
+    [800, 14776, 72, 136, 24, -56]
+}
+spriteset(starship_landing_body_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [219, 3694, 18, 116, 9, -128]
+}
+alternative_sprites(starship_landing_body_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [438, 7388, 36, 232, 18, -256]
+}
+alternative_sprites(starship_landing_body_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [876, 14776, 72, 464, 36, -512]
+}
+spriteset(starship_landing_flame_6, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [238, 3694, 1, 1, 0, 0]
+    [240, 3694, 18, 31, 9, -14]
+    [259, 3694, 20, 38, 8, -14]
+    [280, 3694, 18, 34, 9, -14]
+}
+alternative_sprites(starship_landing_flame_6, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [476, 7388, 2, 2, 0, 0]
+    [480, 7388, 36, 62, 18, -28]
+    [518, 7388, 40, 76, 16, -28]
+    [560, 7388, 36, 68, 18, -28]
+}
+alternative_sprites(starship_landing_flame_6, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [952, 14776, 4, 4, 0, 0]
+    [960, 14776, 72, 124, 36, -56]
+    [1036, 14776, 80, 152, 32, -56]
+    [1120, 14776, 72, 136, 36, -56]
+}
+spriteset(starship_landing_body_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [299, 3694, 18, 116, 13, -129]
+}
+alternative_sprites(starship_landing_body_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [598, 7388, 36, 232, 26, -258]
+}
+alternative_sprites(starship_landing_body_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1196, 14776, 72, 464, 52, -516]
+}
+spriteset(starship_landing_flame_7, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [318, 3694, 1, 1, 0, 0]
+    [320, 3694, 18, 31, 13, -15]
+    [339, 3694, 20, 38, 12, -15]
+    [360, 3694, 18, 34, 13, -15]
+}
+alternative_sprites(starship_landing_flame_7, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [636, 7388, 2, 2, 0, 0]
+    [640, 7388, 36, 62, 26, -30]
+    [678, 7388, 40, 76, 24, -30]
+    [720, 7388, 36, 68, 26, -30]
+}
+alternative_sprites(starship_landing_flame_7, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1272, 14776, 4, 4, 0, 0]
+    [1280, 14776, 72, 124, 52, -60]
+    [1356, 14776, 80, 152, 48, -60]
+    [1440, 14776, 72, 136, 52, -60]
+}
+spriteset(starship_landing_body_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [379, 3694, 18, 116, 16, -129]
+}
+alternative_sprites(starship_landing_body_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [758, 7388, 36, 232, 32, -258]
+}
+alternative_sprites(starship_landing_body_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1516, 14776, 72, 464, 64, -516]
+}
+spriteset(starship_landing_flame_8, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/starship_1x.png") {
+    [398, 3694, 1, 1, 0, 0]
+    [400, 3694, 18, 31, 16, -15]
+    [419, 3694, 20, 38, 15, -15]
+    [440, 3694, 18, 34, 16, -15]
+}
+alternative_sprites(starship_landing_flame_8, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/starship_2x.png") {
+    [796, 7388, 2, 2, 0, 0]
+    [800, 7388, 36, 62, 32, -30]
+    [838, 7388, 40, 76, 30, -30]
+    [880, 7388, 36, 68, 32, -30]
+}
+alternative_sprites(starship_landing_flame_8, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/starship_4x.png") {
+    [1592, 14776, 4, 4, 0, 0]
+    [1600, 14776, 72, 124, 64, -60]
+    [1676, 14776, 80, 152, 60, -60]
+    [1760, 14776, 72, 136, 64, -60]
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing_body, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_landing_body_0;
+    1: starship_landing_body_1;
+    2: starship_landing_body_2;
+    3: starship_landing_body_3;
+    4: starship_landing_body_4;
+    5: starship_landing_body_5;
+    6: starship_landing_body_6;
+    7: starship_landing_body_7;
+    8: starship_landing_body_8;
+    starship_landing_body_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing_flame, max(0, (var[0x44, 8, 0xFF] - 1) - 40) / 8) {
+    0: starship_landing_flame_0;
+    1: starship_landing_flame_1;
+    2: starship_landing_flame_2;
+    3: starship_landing_flame_3;
+    4: starship_landing_flame_4;
+    5: starship_landing_flame_5;
+    6: starship_landing_flame_6;
+    7: starship_landing_flame_7;
+    8: starship_landing_flame_8;
+    starship_landing_flame_8;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing_burn, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_landing_burn_0;
+    1: starship_landing_burn_1;
+    2: starship_landing_burn_2;
+    3: starship_landing_burn_3;
+    4: starship_landing_burn_4;
+    5: starship_landing_burn_5;
+    6: starship_landing_burn_6;
+    7: starship_landing_burn_7;
+    8: starship_landing_burn_8;
+    starship_landing_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing_back, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_landing_back_0;
+    1: starship_landing_back_1;
+    2: starship_landing_back_2;
+    3: starship_landing_back_3;
+    4: starship_landing_back_4;
+    5: starship_landing_back_5;
+    6: starship_landing_back_6;
+    7: starship_landing_back_7;
+    8: starship_landing_back_8;
+    9: starship_landing_back_9;
+    10: starship_landing_back_10;
+    11: starship_landing_back_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing_front, (var[0x44, 8, 0xFF] - 1) / 4) {
+    0: starship_landing_front_0;
+    1: starship_landing_front_1;
+    2: starship_landing_front_2;
+    3: starship_landing_front_3;
+    4: starship_landing_front_4;
+    5: starship_landing_front_5;
+    6: starship_landing_front_6;
+    7: starship_landing_front_7;
+    8: starship_landing_front_8;
+    9: starship_landing_front_9;
+    10: starship_landing_front_10;
+    11: starship_landing_front_11;
+    starship_no_flame;
+}
+switch (FEAT_AIRCRAFT, SELF, starship_landing, getbits(extra_callback_info1, 8, 8)) {
+    0: starship_landing_back;
+    1: starship_landing_burn;
+    2: starship_landing_body;
+    starship_landing_front;
+}
+/* The spot follows from its place in the y direction. */
+switch (FEAT_AIRCRAFT, SELF, starship_launch_layers, var[0x9C, 0, 0x0F]) {
+    11: starship_launch_near;
+    7: starship_launch_far;
+    8: starship_landing;
+    starship_landing;
+}
+/* End of rocket */
 
 /* On the map the body is never drawn: the whole rocket is drawn as the rotor (below), which the game redraws every
  * tick while the engine runs, whereas the body is only redrawn when it moves. So Starship is seen while its engines
  * run on the launch mount, in the air and landing: it appears on the mount for take-off and is gone once it has
  * landed, rather than drifting between the mount, stands and hangar. The depot, vehicle windows and purchase list
  * (the low byte of extra_callback_info1 is not 0) show the rocket. */
-spriteset(starship_hidden, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/flame_strip_1x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-}
 switch (FEAT_AIRCRAFT, SELF, starship_graphics, extra_callback_info1 & 0xFF) {
     0: starship_hidden;
     starship_body;
 }
 
-/* Launch and landing: the rocket over its flame and an exhaust plume. */
-spriteset(starship_plume, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/plume_strip_1x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [2, 0, 74, 211, -7, -130]
-    [77, 0, 74, 220, -7, -130]
-    [152, 0, 74, 231, -7, -130]
-}
-alternative_sprites(starship_plume, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/plume_strip_2x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [2, 0, 148, 422, -14, -260]
-    [151, 0, 148, 440, -14, -260]
-    [300, 0, 148, 462, -14, -260]
-}
-
-/* Flight: the rocket over its flame. */
-spriteset(starship_flame, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/flame_strip_1x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [2, 0, 33, 160, 14, -130]
-    [36, 0, 33, 169, 14, -130]
-    [70, 0, 33, 180, 14, -130]
-}
-alternative_sprites(starship_flame, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/flame_strip_2x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [2, 0, 66, 320, 27, -260]
-    [69, 0, 66, 338, 27, -260]
-    [136, 0, 66, 360, 27, -260]
-}
-
-/* On the ground: nothing. */
-spriteset(starship_no_flame, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/flame_strip_1x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-}
-alternative_sprites(starship_no_flame, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/flame_strip_2x.png") {
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-    [0, 0, 1, 1, 0, 0]
-}
-
 /* The rotor by flight phase (var 0xE2, the TTDPatch movement states the game reports): launching (23 at an airport,
- * 26 at a heliport) and landing (25, 28) show the rocket with flame and plume, landing being the launch in reverse;
- * climbing and flying (15 to 21) show it with its flame; anything else, on the ground, shows nothing. Each set is
- * blank for a stopped rotor, then three frames that cycle. */
+ * 26 at a heliport) and landing (25, 28) show the rocket, its flame, and the exhaust cloud on the mount; climbing and
+ * flying (15 to 21) show it on its side; anything else, on the ground, shows nothing. Each set is blank for a
+ * stopped rotor, then three frames that cycle. The layers are a sprite stack. */
+switch (FEAT_AIRCRAFT, SELF, starship_upright, STORE_TEMP(getbits(extra_callback_info1, 8, 8) < 3 ? CB_FLAG_MORE_SPRITES : 0, 0x100)) {
+    starship_launch_layers;
+}
+/* Higher up it tips over. */
+switch (FEAT_AIRCRAFT, SELF, starship_launch, var[0x44, 8, 0xFF] > 104) {
+    1: starship_tilt;
+    starship_upright;
+}
 switch (FEAT_AIRCRAFT, SELF, starship_rotor, flight_state) {
-    23: starship_plume;
-    25: starship_plume;
-    26: starship_plume;
-    28: starship_plume;
-    15..21: starship_flame;
+    23: starship_launch;
+    25: starship_launch;
+    26: starship_launch;
+    28: starship_launch;
+    15..21: starship_level;
     starship_no_flame;
 }
 
@@ -154,19 +3490,20 @@ item(FEAT_AIRCRAFT, starship, 64) {
     property {
         name:                         string(STR_STARSHIP);
         climates_available:           ALL_CLIMATES;
-        introduction_date:            date(2045, 1, 1);
+        introduction_date:            date(2035, 1, 1);
         model_life:                   50;
         vehicle_life:                 30;
         reliability_decay:            15;
         loading_speed:                80;
         sprite_id:                    SPRITE_ID_NEW_AIRCRAFT;
         aircraft_type:                AIRCRAFT_TYPE_HELICOPTER;
+        misc_flags:                   bitmask(AIRCRAFT_FLAG_SPRITE_STACK);
         /* Balanced as the top of the transport world: the most expensive vehicle to buy and to run (both
          * factors at their maximum), the largest capacity, and the most profit. See PLACEHOLDERS.md. */
         cost_factor:                  255;
         running_cost_factor:          255;
-        speed:                        2000 km/h;
-        acceleration:                 50;
+        speed:                        2000 mph; /* About the most this property can hold; the callback below sets 3000. */
+        acceleration:                 25; /* Gentle, so that launches are slow enough to watch. */
         passenger_capacity:           500;
         mail_capacity:                120;
         refittable_cargo_classes:     bitmask(CC_PASSENGERS, CC_MAIL, CC_EXPRESS, CC_ARMOURED);
@@ -178,6 +3515,7 @@ item(FEAT_AIRCRAFT, starship, 64) {
     }
     graphics {
         default:  starship_graphics;
+        speed:    375; /* In units of 8 mph: 3000 mph. */
     }
     /* The rotor is drawn through the helicopter's override of itself. */
     livery_override(starship) {
@@ -185,212 +3523,342 @@ item(FEAT_AIRCRAFT, starship, 64) {
     }
 }
 
-/* Launch site. Movement comes from the country airport (type 0), whose helicopters take off at (44, 37) and land
- * at (44, 40), in sixteenths of a tile, almost the same spot. The launch pad art is placed so its launch mount is
- * there (measured in game), and fills a 5x4 layout; Starship rises from the mount and comes back down onto it. Each tile's
- * ground is its piece of the art, with concrete where the art does not reach, so no tile draws over another
+/* Launch site. Movement comes from the country airport (type 0), whose helicopters take off at (49, 27) or
+ * (53, 23) and land at (52, 40), in sixteenths of a tile (measured in game). The launch pad art is on the front of a 5x4 layout, with a tank yard behind it, and
+ * the rocket's sprites are shifted from those spots so that it rises from the launch mount and comes back down onto it. Each tile's
+ * ground is its piece of the picture, so no tile draws over another
  * (tools/make_sprites.py). The hangar is at tile (3, 0), next to the art's hangar
  * building; the runway the country airport's planes would use is covered by the art, as only Starships use it. */
-spriteset(pad_sprite_0_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_0_0_1x.png") { [0, 0, 91, 129, -60, -97] }
-alternative_sprites(pad_sprite_0_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_0_0_2x.png") { [0, 0, 184, 259, -121, -195] }
+/* Made by tools/make_sprites.py: launch site */
+spriteset(pad_0_0_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [0, 0, 111, 107, -73, -73]
+}
+alternative_sprites(pad_0_0_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [0, 0, 222, 214, -146, -146]
+}
+alternative_sprites(pad_0_0_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [0, 0, 444, 428, -292, -292]
+}
 spritelayout pad_layout_0_0 {
-    ground { sprite: pad_sprite_0_0(0); }
+    ground { sprite: pad_0_0_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_0_0, 0) {
     property { substitute: 0; }
     graphics { default: pad_layout_0_0; }
 }
-
-spriteset(pad_sprite_1_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_1_0_1x.png") { [0, 0, 82, 45, -51, -13] }
-alternative_sprites(pad_sprite_1_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_1_0_2x.png") { [0, 0, 166, 91, -103, -27] }
+spriteset(pad_1_0_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [112, 0, 76, 55, -41, -21]
+}
+alternative_sprites(pad_1_0_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [224, 0, 152, 110, -82, -42]
+}
+alternative_sprites(pad_1_0_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [448, 0, 304, 220, -164, -84]
+}
 spritelayout pad_layout_1_0 {
-    ground { sprite: pad_sprite_1_0(0); }
+    ground { sprite: pad_1_0_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_1_0, 1) {
     property { substitute: 0; }
     graphics { default: pad_layout_1_0; }
 }
-
-spriteset(pad_sprite_2_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_2_0_1x.png") { [0, 0, 96, 45, -65, -13] }
-alternative_sprites(pad_sprite_2_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_2_0_2x.png") { [0, 0, 194, 90, -131, -26] }
+spriteset(pad_2_0_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [189, 0, 85, 39, -50, -5]
+}
+alternative_sprites(pad_2_0_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [378, 0, 170, 78, -100, -10]
+}
+alternative_sprites(pad_2_0_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [756, 0, 340, 156, -200, -20]
+}
 spritelayout pad_layout_2_0 {
-    ground { sprite: pad_sprite_2_0(0); }
+    ground { sprite: pad_2_0_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_2_0, 2) {
     property { substitute: 0; }
     graphics { default: pad_layout_2_0; }
 }
-
-spriteset(pad_sprite_3_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_3_0_1x.png") { [0, 0, 85, 48, -54, -16] }
-alternative_sprites(pad_sprite_3_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_3_0_2x.png") { [0, 0, 172, 98, -109, -34] }
+spriteset(pad_3_0_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [275, 0, 86, 43, -51, -9]
+}
+alternative_sprites(pad_3_0_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [550, 0, 172, 86, -102, -18]
+}
+alternative_sprites(pad_3_0_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1100, 0, 344, 172, -204, -36]
+}
 spritelayout pad_layout_3_0 {
-    ground { sprite: pad_sprite_3_0(0); }
+    ground { sprite: pad_3_0_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_3_0, 3) {
     property { substitute: 0; }
     graphics { default: pad_layout_3_0; }
 }
-
-spriteset(pad_sprite_4_0, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_4_0_1x.png") { [0, 0, 61, 43, -30, -11] }
-alternative_sprites(pad_sprite_4_0, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_4_0_2x.png") { [0, 0, 124, 86, -61, -22] }
+spriteset(pad_4_0_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [362, 0, 68, 43, -33, -10]
+}
+alternative_sprites(pad_4_0_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [724, 0, 136, 86, -66, -20]
+}
+alternative_sprites(pad_4_0_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1448, 0, 272, 172, -132, -40]
+}
 spritelayout pad_layout_4_0 {
-    ground { sprite: pad_sprite_4_0(0); }
+    ground { sprite: pad_4_0_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_4_0, 4) {
     property { substitute: 0; }
     graphics { default: pad_layout_4_0; }
 }
-
-spriteset(pad_sprite_0_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_0_1_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_0_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_0_1_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_0_1_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [431, 0, 75, 38, -35, -4]
+}
+alternative_sprites(pad_0_1_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [862, 0, 150, 76, -70, -8]
+}
+alternative_sprites(pad_0_1_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1724, 0, 300, 152, -140, -16]
+}
 spritelayout pad_layout_0_1 {
-    ground { sprite: pad_sprite_0_1(0); }
+    ground { sprite: pad_0_1_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_0_1, 5) {
     property { substitute: 0; }
     graphics { default: pad_layout_0_1; }
 }
-
-spriteset(pad_sprite_1_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_1_1_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_1_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_1_1_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_1_1_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [0, 108, 70, 36, -35, -2]
+}
+alternative_sprites(pad_1_1_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [0, 216, 140, 72, -70, -4]
+}
+alternative_sprites(pad_1_1_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [0, 432, 280, 144, -140, -8]
+}
 spritelayout pad_layout_1_1 {
-    ground { sprite: pad_sprite_1_1(0); }
+    ground { sprite: pad_1_1_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_1_1, 6) {
     property { substitute: 0; }
     graphics { default: pad_layout_1_1; }
 }
-
-spriteset(pad_sprite_2_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_2_1_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_2_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_2_1_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_2_1_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [71, 108, 70, 36, -35, -2]
+}
+alternative_sprites(pad_2_1_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [142, 216, 140, 72, -70, -4]
+}
+alternative_sprites(pad_2_1_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [284, 432, 280, 144, -140, -8]
+}
 spritelayout pad_layout_2_1 {
-    ground { sprite: pad_sprite_2_1(0); }
+    ground { sprite: pad_2_1_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_2_1, 7) {
     property { substitute: 0; }
     graphics { default: pad_layout_2_1; }
 }
-
-spriteset(pad_sprite_3_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_3_1_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_3_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_3_1_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_3_1_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [142, 108, 70, 36, -35, -2]
+}
+alternative_sprites(pad_3_1_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [284, 216, 140, 72, -70, -4]
+}
+alternative_sprites(pad_3_1_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [568, 432, 280, 144, -140, -8]
+}
 spritelayout pad_layout_3_1 {
-    ground { sprite: pad_sprite_3_1(0); }
+    ground { sprite: pad_3_1_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_3_1, 8) {
     property { substitute: 0; }
     graphics { default: pad_layout_3_1; }
 }
-
-spriteset(pad_sprite_4_1, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_4_1_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_4_1, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_4_1_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_4_1_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [213, 108, 69, 35, -34, -2]
+}
+alternative_sprites(pad_4_1_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [426, 216, 138, 70, -68, -4]
+}
+alternative_sprites(pad_4_1_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [852, 432, 276, 140, -136, -8]
+}
 spritelayout pad_layout_4_1 {
-    ground { sprite: pad_sprite_4_1(0); }
+    ground { sprite: pad_4_1_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_4_1, 9) {
     property { substitute: 0; }
     graphics { default: pad_layout_4_1; }
 }
-
-spriteset(pad_sprite_0_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_0_2_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_0_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_0_2_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_0_2_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [283, 108, 70, 38, -35, -4]
+}
+alternative_sprites(pad_0_2_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [566, 216, 140, 76, -70, -8]
+}
+alternative_sprites(pad_0_2_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1132, 432, 280, 152, -140, -16]
+}
 spritelayout pad_layout_0_2 {
-    ground { sprite: pad_sprite_0_2(0); }
+    ground { sprite: pad_0_2_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_0_2, 10) {
     property { substitute: 0; }
     graphics { default: pad_layout_0_2; }
 }
-
-spriteset(pad_sprite_1_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_1_2_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_1_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_1_2_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_1_2_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [354, 108, 70, 36, -35, -2]
+}
+alternative_sprites(pad_1_2_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [708, 216, 140, 72, -70, -4]
+}
+alternative_sprites(pad_1_2_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1416, 432, 280, 144, -140, -8]
+}
 spritelayout pad_layout_1_2 {
-    ground { sprite: pad_sprite_1_2(0); }
+    ground { sprite: pad_1_2_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_1_2, 11) {
     property { substitute: 0; }
     graphics { default: pad_layout_1_2; }
 }
-
-spriteset(pad_sprite_2_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_2_2_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_2_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_2_2_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_2_2_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [425, 108, 70, 36, -35, -2]
+}
+alternative_sprites(pad_2_2_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [850, 216, 140, 72, -70, -4]
+}
+alternative_sprites(pad_2_2_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1700, 432, 280, 144, -140, -8]
+}
 spritelayout pad_layout_2_2 {
-    ground { sprite: pad_sprite_2_2(0); }
+    ground { sprite: pad_2_2_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_2_2, 12) {
     property { substitute: 0; }
     graphics { default: pad_layout_2_2; }
 }
-
-spriteset(pad_sprite_3_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_3_2_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_3_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_3_2_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_3_2_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [0, 147, 70, 36, -35, -2]
+}
+alternative_sprites(pad_3_2_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [0, 294, 140, 72, -70, -4]
+}
+alternative_sprites(pad_3_2_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [0, 588, 280, 144, -140, -8]
+}
 spritelayout pad_layout_3_2 {
-    ground { sprite: pad_sprite_3_2(0); }
+    ground { sprite: pad_3_2_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_3_2, 13) {
     property { substitute: 0; }
     graphics { default: pad_layout_3_2; }
 }
-
-spriteset(pad_sprite_4_2, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_4_2_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_4_2, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_4_2_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_4_2_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [71, 147, 69, 35, -34, -2]
+}
+alternative_sprites(pad_4_2_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [142, 294, 138, 70, -68, -4]
+}
+alternative_sprites(pad_4_2_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [284, 588, 276, 140, -136, -8]
+}
 spritelayout pad_layout_4_2 {
-    ground { sprite: pad_sprite_4_2(0); }
+    ground { sprite: pad_4_2_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_4_2, 14) {
     property { substitute: 0; }
     graphics { default: pad_layout_4_2; }
 }
-
-spriteset(pad_sprite_0_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_0_3_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_0_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_0_3_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_0_3_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [141, 147, 67, 35, -35, -2]
+}
+alternative_sprites(pad_0_3_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [282, 294, 134, 70, -70, -4]
+}
+alternative_sprites(pad_0_3_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [564, 588, 268, 140, -140, -8]
+}
 spritelayout pad_layout_0_3 {
-    ground { sprite: pad_sprite_0_3(0); }
+    ground { sprite: pad_0_3_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_0_3, 15) {
     property { substitute: 0; }
     graphics { default: pad_layout_0_3; }
 }
-
-spriteset(pad_sprite_1_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_1_3_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_1_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_1_3_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_1_3_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [209, 147, 69, 36, -35, -2]
+}
+alternative_sprites(pad_1_3_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [418, 294, 138, 72, -70, -4]
+}
+alternative_sprites(pad_1_3_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [836, 588, 276, 144, -140, -8]
+}
 spritelayout pad_layout_1_3 {
-    ground { sprite: pad_sprite_1_3(0); }
+    ground { sprite: pad_1_3_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_1_3, 16) {
     property { substitute: 0; }
     graphics { default: pad_layout_1_3; }
 }
-
-spriteset(pad_sprite_2_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_2_3_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_2_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_2_3_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_2_3_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [279, 147, 70, 36, -35, -2]
+}
+alternative_sprites(pad_2_3_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [558, 294, 140, 72, -70, -4]
+}
+alternative_sprites(pad_2_3_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1116, 588, 280, 144, -140, -8]
+}
 spritelayout pad_layout_2_3 {
-    ground { sprite: pad_sprite_2_3(0); }
+    ground { sprite: pad_2_3_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_2_3, 17) {
     property { substitute: 0; }
     graphics { default: pad_layout_2_3; }
 }
-
-spriteset(pad_sprite_3_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_3_3_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_3_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_3_3_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_3_3_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [350, 147, 70, 36, -35, -2]
+}
+alternative_sprites(pad_3_3_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [700, 294, 140, 72, -70, -4]
+}
+alternative_sprites(pad_3_3_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1400, 588, 280, 144, -140, -8]
+}
 spritelayout pad_layout_3_3 {
-    ground { sprite: pad_sprite_3_3(0); }
+    ground { sprite: pad_3_3_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_3_3, 18) {
     property { substitute: 0; }
     graphics { default: pad_layout_3_3; }
 }
-
-spriteset(pad_sprite_4_3, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/pad_4_3_1x.png") { [0, 0, 62, 32, -31, 0] }
-alternative_sprites(pad_sprite_4_3, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/pad_4_3_2x.png") { [0, 0, 126, 64, -63, 0] }
+spriteset(pad_4_3_sprite, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [421, 147, 69, 35, -34, -2]
+}
+alternative_sprites(pad_4_3_sprite, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [842, 294, 138, 70, -68, -4]
+}
+alternative_sprites(pad_4_3_sprite, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [1684, 588, 276, 140, -136, -8]
+}
 spritelayout pad_layout_4_3 {
-    ground { sprite: pad_sprite_4_3(0); }
+    ground { sprite: pad_4_3_sprite(0); }
 }
 item(FEAT_AIRPORTTILES, pad_tile_4_3, 19) {
     property { substitute: 0; }
     graphics { default: pad_layout_4_3; }
 }
-
+spriteset(launch_site_preview, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/launch_site_1x.png") {
+    [0, 184, 145, 110, 3, 108]
+}
+alternative_sprites(launch_site_preview, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/launch_site_2x.png") {
+    [0, 368, 290, 220, 6, 216]
+}
+alternative_sprites(launch_site_preview, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/launch_site_4x.png") {
+    [0, 736, 580, 440, 12, 432]
+}
 tilelayout starship_pad_layout {
     rotation: DIRECTION_NORTH;
     0, 0: pad_tile_0_0;
@@ -414,6 +3882,7 @@ tilelayout starship_pad_layout {
     3, 3: pad_tile_3_3;
     4, 3: pad_tile_4_3;
 }
+/* End of launch site */
 
 /* The first NewGRF airport based on a built-in airport replaces it. This unchanged copy of the country airport
  * takes that place, so the launch site is added rather than taking the country airport away from players. */
@@ -428,10 +3897,17 @@ item(FEAT_AIRPORTS, starship_launch_site, 1) {
         override:         0;
         name:             string(STR_STARSHIP_LAUNCH_SITE);
         layouts:          [starship_pad_layout];
-        years_available:  [2045, 65535];
+        years_available:  [2035, 65535];
         catchment_area:   6;
         noise_level:      25;
         maintenance_cost: 80;
         badges: ["fl_format/2", "fl_id/starship_launch_site", "fl_tech/rocket", "fl_provides/launchpad"];
     }
+    graphics { default: launch_site_preview; }
+}
+
+/* The "everything in 2020" setting. */
+if (arrival == 1) {
+    item(FEAT_AIRCRAFT, starship) { property { introduction_date: date(2020, 1, 1); } }
+    item(FEAT_AIRPORTS, starship_launch_site) { property { years_available: [2020, 65535]; } }
 }
