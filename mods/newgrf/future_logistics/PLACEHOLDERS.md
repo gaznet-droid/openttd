@@ -7,10 +7,10 @@ record the decision here.
 | Item | Property | Placeholder | Notes |
 |---|---|---|---|
 | Cargo Drone | introduction date | 1 Jan 2020 | Gareth: modern technology from 2020 onwards |
-| Cargo Drone | speed | 160 km/h | |
-| Cargo Drone | capacity | 16 (mail by default) | Refits to mail and express cargo; no passengers |
+| Cargo Drone | speed | 500 mph | Gareth, 23 December 2026 |
+| Cargo Drone | capacity | 120 mail, or 60 goods | Gareth asked for "a lot more". Refits to mail and express cargo; no passengers |
 | Cargo Drone | range | 80 tiles | Drone routes are 12–64 tiles |
-| Cargo Drone | cost factor / running cost factor | 8 / 8 | About 2,200 to 3,300 profit a year against a price of about 13,700 (test routes, 25 and 50 tiles) |
+| Cargo Drone | cost factor / running cost factor | 8 / 8 | About 7,000 to 8,500 profit a year against a price of about 11,500 (25-tile test route) |
 | Cargo Drone | vehicle life / model life | 12 / 40 years | |
 | Cargo Drone | graphics | handoff art, one view for all directions | `tools/make_vehicles.py` |
 | Drone Port | available from | 2020 | |
@@ -20,7 +20,7 @@ record the decision here.
 | Drones family | markets | mail | Freight by drone not enabled |
 | Metro & Regional | drone adoption delay | 1 year | AeroLink's is 2 years, from its built-in rule |
 | Hyperloop track (`HYPL`) | introduction date | 1 Jan 2030 | Capsules are due in August 2028, to be there when the pod arrives |
-| Hyperloop track | speed limit / build cost / maintenance | 1100 km/h / 2000 / 600 | A 113-tile line cost about 2.5 million in 2041 |
+| Hyperloop track | speed limit / build cost / maintenance | 1100 km/h / 48 / 600 | Gareth: twice maglev, whose build cost is 24 |
 | Hyperloop track | graphics | own 3D models | The tube takes the place of the overhead wire |
 | Hyperloop Propulsion Pod | speed / power / weight | 1000 km/h / 12000 kW / 40 t | About 200,000 profit a year on a 100-tile test line |
 | Hyperloop Propulsion Pod | cost factor / running cost factor | 160 / 150 | |
@@ -29,7 +29,7 @@ record the decision here.
 | Hyperloop family | minimum market tier | city | |
 | National Rail | hyperloop adoption delay | 5 years | Its built-in rule for any new rail family |
 | Reusable Rocket | introduction date | 1 Jan 2025 |  |
-| Reusable Rocket | speed / range | 1800 km/h / unlimited | |
+| Reusable Rocket | speed / range | 3000 mph / unlimited | Gareth. Above 2040 mph needs the speed callback |
 | Reusable Rocket | capacity | 200 passengers + 40 mail | Refits to passengers, mail, express and armoured cargo (goods, valuables), not bulk or piece goods |
 | Reusable Rocket | cost factor / running cost factor | 250 / 200 | |
 | Reusable Rocket | graphics | the handoff art, with a white nose | A helicopter-type aircraft, so it launches and lands vertically |

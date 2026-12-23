@@ -82,7 +82,7 @@ vehicles) and `tools/make_buildings.py` (everything else). The second also rewri
 - Only drones and rockets are meant to use the drone port and spaceport. The game lets small aeroplanes land at the
   spaceport, where they would drive through its buildings.
 - Version 3 changed the spaceport's size and base airport, so games saved with version 2 need the version 2 file.
-  Version 4 only changes how the drone port and spaceport look, and opens version 3 games. So does version 6.
+  Version 4 only changes how the drone port and spaceport look, and opens version 3 games. So do versions 6 and 7.
 
 ## Art
 

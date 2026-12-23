@@ -646,6 +646,54 @@ CLOUD_STEPS = 24  # The exhaust cloud stays on the ground while the rocket is up
 PLACES = {"mount": (0, MOUNT_HEIGHT), "service": (0, 0), "hangar": (8, 2)}
 
 
+# A rocket launches and lands upright and flies on its side: from TILT_FROM pixels above the ground it tips over, a step
+# for every TILT_STEP pixels, until it is level. HEADINGS are the game's eight directions, on the map.
+TILT_FROM, TILT_STEP, TILTS = 104, 10, (15, 30, 45, 60, 75)
+HEADINGS = ((-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1))
+
+
+def tilted(body, fire, heading, pitch):
+    """An upright rocket and its flame, tipped over by pitch degrees towards a heading, about the rocket's middle."""
+    pixels, x, y, _ = stack(fire, body)
+    tall = -body[2]  # The foot is at 0.
+    reach = max(-x, x + pixels.shape[1])
+    below = y + pixels.shape[0]
+    canvas = np.zeros((tall // 2 * 2 + 2 * max(0, below), reach * 2, 4))  # The rocket's middle is in the middle.
+    top = canvas.shape[0] // 2 - tall // 2
+    canvas[top:top + pixels.shape[0], reach + x:reach + x + pixels.shape[1]] = pixels
+    dx, dy = np.array(heading) / np.hypot(*heading)
+    flat, up = np.sin(np.radians(pitch)) / 2.45, np.cos(np.radians(pitch))  # The view shows heights 2.45 times as large.
+    across, rise = (dy - dx) * 2 * flat, up - (dx + dy) * flat
+    if across < 0:
+        canvas = canvas[:, ::-1]  # The light comes from the left, so this keeps the upper side light.
+    alpha = canvas[..., 3:]
+    rgba = np.dstack([canvas[..., :3] * 255 / np.maximum(alpha, 1), alpha]).clip(0, 255).round().astype(np.uint8)
+    image = Image.fromarray(rgba, "RGBA")
+    image = image.resize((image.width, max(8, round(image.height * np.hypot(across, rise)))), Image.LANCZOS)
+    image = image.rotate(-np.degrees(np.arctan2(across, rise)), Image.BICUBIC, expand=True)
+    out = np.asarray(image.convert("RGBa")).astype(float)
+    return out, -(out.shape[1] // 2), -(out.shape[0] // 2) - tall // 2, False
+
+
+def flying(name, entry, body, fires, up, right=0):
+    """The sprites and switches of a rocket in flight (name_level) and tipping over (name_tilt). entry adds a sprite set."""
+    text = []
+
+    def by_heading(tag):
+        text.append(f"switch (FEAT_AIRCRAFT, SELF, {tag}, direction) {{\n" +
+                    "\n".join(f"    {n}: {tag}_{n};" for n in range(7)) + f"\n    {tag}_7;\n}}")
+    for n, heading in enumerate(HEADINGS):
+        entry(f"{name}_level_{n}", [None] + [moved(tilted(body, fire, heading, 90), up, right) for fire in fires])
+        for step, pitch in enumerate(TILTS):
+            entry(f"{name}_tilt_{step}_{n}", [moved(tilted(body, fires[0], heading, pitch), up, right)])  # One for every frame.
+    by_heading(f"{name}_level")
+    for step in range(len(TILTS)):
+        by_heading(f"{name}_tilt_{step}")
+    text.append(f"switch (FEAT_AIRCRAFT, SELF, {name}_tilt, (var[0x44, 8, 0xFF] - 1 - {TILT_FROM}) / {TILT_STEP}) {{\n" +
+                "\n".join(f"    {step}: {name}_tilt_{step};" for step in range(len(TILTS))) + f"\n    {name}_level;\n}}")
+    return text
+
+
 def moved(sprite, up, right=0):
     pixels, x, y, solid = sprite
     return pixels, x + right * 4, y - up * 4, solid
@@ -658,7 +706,7 @@ def rocket():
     # Lying on a transporter: between the pad and the hangar, and in lists and windows.
     upright = np.clip(rocket_art(), 0, 255).astype(np.uint8)
     lying = []
-    for dx, dy in ((-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1)):
+    for dx, dy in HEADINGS:
         along = np.array([dx, dy, 0]) / np.hypot(dx, dy)
         side = np.array([-along[1], along[0], 0])
         s = Scene()
@@ -683,15 +731,15 @@ def rocket():
     # In the air the rocket is the helicopter's rotor, in layers: the exhaust cloud, which stays on the ground, the flame,
     # which ends there, the rocket, and the nearest puffs of the cloud.
     up = MOUNT_HEIGHT - ROTOR_LIFT
-    text.append(sheet_entry(sheet, "rocket_folded", [None] + [moved(rocket_sprite(False), up)] * 3))
-    text.append(sheet_entry(sheet, "rocket_flame", [None] + [moved(flame(frame), up) for frame in range(3)]))
+    text += flying("rocket", lambda name, sprites: text.append(sheet_entry(sheet, name, sprites)),
+                   rocket_sprite(False), [flame(frame) for frame in range(3)], up)
     text.append(sheet_entry(sheet, "rocket_hidden", [None] * 8))
     text.append(sheet_entry(sheet, "rocket_no_flame", [None] * 4))
     clouds = {(step, front): [cloud(f, step / (CLOUD_STEPS - 1), front) for f in range(3)]
               for step in range(CLOUD_STEPS) for front in (False, True)}
     for place, (right, height) in PLACES.items():
         up = height - ROTOR_LIFT
-        text.append(sheet_entry(sheet, f"rocket_{place}_body", [None] + [moved(rocket_sprite(True), up, right)] * 3))
+        text.append(sheet_entry(sheet, f"rocket_{place}_body", [moved(rocket_sprite(True), up, right)]))
         text.append(sheet_entry(sheet, f"rocket_{place}_flame", [None] + [moved(flame(frame), up, right) for frame in range(3)]))
         rows = {"back": [], "front": [], "burn": []}
         for step in range(CLOUD_STEPS):

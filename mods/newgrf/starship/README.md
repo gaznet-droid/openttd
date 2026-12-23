@@ -20,7 +20,7 @@ NewGRF settings.
 
 | Item | Kind | What it is |
 |---|---|---|
-| Starship | aircraft (large) | 500 passengers and 120 mail, or express and armoured cargo, between launch sites at 2000 km/h, from 2035 (or 2020, by parameter) |
+| Starship | aircraft (large) | 500 passengers and 120 mail, or express and armoured cargo, between launch sites at 3000 mph, from 2035 (or 2020, by parameter) |
 | Starship Launch Site | airport (5×4) | The launch complex from the handoff art: launch tower and mount, hangar and propellant tanks |
 
 ## How it fits the tech format
@@ -48,34 +48,32 @@ the city airport and helistation, not this one).
 ## Graphics and animation
 
 Made from the Corporate Infrastructure handoff art (`../future_logistics/art/originals/`) by
-[`tools/make_sprites.py`](tools/make_sprites.py), with 32-bit sprites for the rocket at normal, 2× and 4× zoom
-and for the launch site at normal and 2×. The exhaust comes from the Future Logistics NewGRF's tools.
+[`tools/make_sprites.py`](tools/make_sprites.py), with 32-bit sprites at normal, 2× and 4× zoom. The exhaust comes from the Future Logistics NewGRF's tools.
 
 - **Launch and landing.** Starship is a helicopter-type aircraft, so it rises straight up from the
   launch mount and comes straight back down onto it. The game itself does this at three different
   spots, none of them the mount: launches at (49, 27) or (53, 23), depending on the stand it came
   from, and landings at (52, 40), in sixteenths of a tile (measured in game). So near the ground the
   rocket's sprites are shifted from each spot onto the mount, and the shift fades to a common one by
-  160 pixels up, where flight begins.
+  104 pixels up. There it tips over in steps, and it flies on its side, nose first, in the game's eight
+  directions. Landing is the reverse: it comes down on its side and swings upright.
 - **Seen only on the pad and in the air.** On the map the rocket is drawn as the helicopter's
   rotor, which the game redraws every tick while the engine runs; the body sprite is left blank,
   since the game only redraws it when the vehicle moves. So Starship appears standing in the
   mount's clamp when its engines light for take-off, climbs away, and on landing comes down onto
   the mount and is gone once its engines stop: it never drifts between the mount, the stands and
   the hangar. Vehicle windows, the depot and the purchase list show the rocket as usual.
-- **Size and flame.** The rocket is the solid part of `rocket_idle.png`, 125 pixels tall at normal
+- **Size and flame.** The rocket is the solid part of `rocket_idle.png`, 116 pixels tall at normal
   zoom, so standing in the clamp its nose reaches the tower's upper clamp arm. One sprite serves all
   eight directions. The flame and the exhaust cloud are drawn in layers around it (a sprite stack):
   the flame stops at the mount, and the cloud stays there and clears as the rocket climbs.
-- **Launch site.** `spaceport_empty.webp`, scaled to a 4×4 footprint, placed over the 5×4 layout and
-  cut into one piece per tile. Each piece is its tile's ground sprite, with concrete where the art
-  does not reach. Every pixel belongs to exactly one piece, so the pieces rebuild the picture
-  whatever order the tiles are drawn in, with no seams. The hangar is the country airport's, at
-  tile (3, 0), beside the art's hangar building.
+- **Launch site.** `spaceport_empty.webp`, scaled so that its long side is the layout's 4 tiles. It is only
+  about 3.4 tiles deep, so the rest of the 5×4 layout, behind it, is a tank yard made of other pieces of the
+  handoff art and small 3D models. The picture is cut into one piece per tile, each its tile's ground sprite,
+  so the pieces rebuild it whatever order the tiles are drawn in. The hangar is the country airport's, at tile (3, 0).
 
 Known limits: a rocket and its flame are taller than the 96 pixels the game allows for when it redraws part of
-the screen, so the flame's tip can be cut off for a moment; the art's back edge reaches a quarter of a tile past the layout's north-east side;
-the tower's upper pieces belong to a tile far below them, so they can be clipped when only part of
+the screen, so the flame's tip can be cut off for a moment; the tower's upper pieces belong to a tile far below them, so they can be clipped when only part of
 the screen is redrawn; and the rocket has no separate shadow sprite.
 
 ## Build
@@ -99,7 +97,7 @@ With the integration harness (`tests/future_logistics/integration.py`):
 
 In unmodified OpenTTD 16.0 on Linux, six Starships flew between two launch sites for 40 months. Screenshots of a
 launch from each of the two spots and of landings show the rocket over the mount, and a game saved with version 2
-opened with version 3.
+opened with version 4.
 
 ## Use
 
