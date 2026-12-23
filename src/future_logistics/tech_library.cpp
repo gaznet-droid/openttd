@@ -7,6 +7,7 @@
 #include "tech_library.h"
 #include "../airport.h"
 #include "../articulated_vehicles.h"
+#include "../core/format.hpp"
 #include "../engine_base.h"
 #include "../engine_func.h"
 #include "../newgrf_airport.h"
