@@ -10,14 +10,14 @@ so day-zero rivals and CorporateAI find and adopt it with no code naming it.
 |---|---|---|
 | Drones (`fl_family/drone`) | Tech family, airport pair mechanic, mail market, town tier and up | Working |
 | Cargo Drone (`fl_id/cargo_drone`) | Helicopter-type aircraft for mail and express cargo, from 2020 | Working; own graphics, from the handoff art |
-| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2020 | Working; helistation layout and graphics, three pads |
+| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2020 | Working; own graphics, three pads (it moves like a helistation) |
 | Hyperloop (`fl_family/hyperloop`) | Tech family on its own track type, rail line mechanic, passengers and mail, city tier and up | Working |
-| Hyperloop Tube (`HYPL`, `fl_id/hyperloop_track`) | Track type, from 2030, no level crossings, compatible with nothing else | Working; plain rail graphics |
+| Hyperloop Tube (`HYPL`, `fl_id/hyperloop_track`) | Track type, from 2030, no level crossings, compatible with nothing else | Working; own graphics: a guideway in a glass tube, with its own depots. Stations, bridges and tunnel mouths are the base game's |
 | Propulsion Pod, Passenger and Mail Capsules | The pod pulls capsules, as a locomotive pulls wagons | Working; own graphics (`tools/make_vehicles.py`) |
 | Rockets (`fl_family/rocket`) | Tech family, airport pair mechanic, passengers, mail and high-value freight, city tier and up | Working |
-| Reusable Rocket (`fl_id/rocket`) | Fast aircraft that needs a launch pad, from 2025 | Working; base-game Yate Haugan graphics, flies like an aircraft |
-| Spaceport (`fl_id/spaceport`) | Airport with a launch pad, from 2025 | Working; city airport layout and graphics |
-| Data Centre (`fl_industry/data_centre`, `fl_market/tech`) | Industry in towns, from 2020, that receives valuables, gold or diamonds; one per town | Generated and accepted; little to receive yet (see below); no revenue bonus |
+| Reusable Rocket (`fl_id/rocket`) | Fast aircraft that needs a launch pad, from 2025 | Working; own graphics. Lands on a pad, launches straight up, and goes to the hangar on a transporter |
+| Spaceport (`fl_id/spaceport`) | Airport with a launch pad, from 2025 | Working; own graphics, 5×4 with two launch pads (it moves like a commuter airport) |
+| Data Centre (`fl_industry/data_centre`, `fl_market/tech`) | Industry near towns, from 2020, that receives valuables, gold or diamonds; one per town | Own graphics (the handoff art), 4×4 flat tiles within 25 tiles of a town centre. Generated and accepted; little to receive yet (see below); no revenue bonus |
 
 AeroLink adopts drones two years after they arrive (its rule for any new air family);
 Metro & Regional adopts them for mail after one year (a rule in this NewGRF).
@@ -34,12 +34,11 @@ hyperloop 2030) and everything in 2020. In a game started more than two years be
 OpenTTD delays its arrival by up to 17 months at random.
 
 All numbers are placeholders until the balance pass; see [`PLACEHOLDERS.md`](PLACEHOLDERS.md).
-The art from the Corporate Infrastructure handoff (drone port, cargo drone, distribution centre,
-data centre, spaceport, rocket) is not used here yet; see "Art" below. Gareth's v0.1 package
-turns six of the images into decorative objects: see
-[`../corporate_infrastructure/`](../corporate_infrastructure/README.md). The rocket and empty
-launch pad images are converted for [`../starship/`](../starship/README.md), a separate package
-in the same rocket family.
+
+Three handoff images are used here: the cargo drone, the data centre, and the drone port as the model for the
+landing pads. Gareth's v0.1 package turns six of the images into decorative objects: see
+[`../corporate_infrastructure/`](../corporate_infrastructure/README.md). The rocket and empty launch pad images are
+used by [`../starship/`](../starship/README.md), a separate package in the same rocket family.
 
 ## Known limits
 
@@ -61,12 +60,16 @@ The built `future_logistics.grf` is committed, because the integration tests loa
 and commit it after changing the source. Put it in your OpenTTD `newgrf/` folder and enable it
 before starting a new game.
 
+The graphics are made by two scripts, which need Pillow and numpy: `tools/make_vehicles.py` (drone, hyperloop
+vehicles) and `tools/make_buildings.py` (everything else). The second also rewrites the sections of
+`future_logistics.nml` between its "Made by tools/make_buildings.py" and "End of" marks, so do not edit those by hand.
+
 ## Notes for adding content
 
 - Tag every item with `fl_format/2` and its `fl_` tags, plus the shared `role/` and `power/`
   badges (tech_format.md, "Fitting in with community content").
 - The first NewGRF airport based on a built-in airport replaces it in OpenTTD. This file
-  therefore defines unchanged copies of the helistation and the city airport first, and the
+  therefore defines unchanged copies of the helistation and the commuter airport first, and the
   drone port and spaceport after them. Do the same for any other built-in airport type you
   base one on.
 - Airports that only take helicopters (heliports, helistations, drone ports) serve routes of
@@ -74,10 +77,13 @@ before starting a new game.
 - OpenTTD airports have at most three helipads, so the four-pad drone port art needs an engine
   change before all four pads can work.
 
+- Only drones and rockets are meant to use the drone port and spaceport. The game lets small aeroplanes land at the
+  spaceport, where they would drive through its buildings.
+- Version 3 changed the spaceport's size and base airport, so games saved with version 2 need the version 2 file.
+
 ## Art
 
-The handoff art (`Corporate_Infrastructure_NewGRF_Handoff.md`) is concept art at about
-1254×1254 pixels. Before use it needs: one exact master image per building, game-scale
-sprites at each zoom level, splitting into per-tile pieces, 8-bit company-colour masks, and
-for vehicles a sprite for each direction. Known faults: the spaceport's empty and occupied
-images differ outside the rocket, and the idle and powered rockets differ in size.
+The handoff art (`art/Corporate_Infrastructure_NewGRF_Handoff.md`) is concept art at about 1254×1254 pixels. The data
+centre is cut from it into tiles. The drone port, spaceport, rocket and hyperloop are small 3D models in the same
+colours instead, because the pads have to be where the game lands the vehicles, and vehicles need several views.
+There are no company colours yet.

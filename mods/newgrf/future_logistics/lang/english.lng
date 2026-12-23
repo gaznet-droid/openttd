@@ -18,6 +18,9 @@ STR_FAMILY_ROCKET               :Rockets
 STR_ROCKET                      :Reusable Rocket
 STR_SPACEPORT                   :Spaceport
 STR_DATA_CENTRE                 :Data Centre
+STR_DATA_CENTRE_NOT_YET         :{WHITE}... data centres can be built from 2020
+STR_DATA_CENTRE_NEAR_TOWN       :{WHITE}... must be within 25 tiles of the centre of a town
+STR_DATA_CENTRE_ONE_PER_TOWN    :{WHITE}... this town already has a data centre
 STR_PARAM_ARRIVAL        :Arrival of new technology
 STR_PARAM_ARRIVAL_DESC   :Choose whether drones, rockets and hyperloop arrive over the years or all in 2020
 STR_PARAM_ARRIVAL_STAGED :One after another from 2020

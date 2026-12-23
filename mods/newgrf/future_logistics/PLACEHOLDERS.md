@@ -14,14 +14,14 @@ record the decision here.
 | Cargo Drone | vehicle life / model life | 12 / 40 years | |
 | Cargo Drone | graphics | handoff art, one view for all directions | `tools/make_vehicles.py` |
 | Drone Port | available from | 2020 | |
-| Drone Port | layout and graphics | helistation (4×2, three pads) | Handoff art is 4×4 with four pads |
+| Drone Port | layout and graphics | 4×2, three pads, own 3D models | Moves like a helistation; the handoff art has four pads, and airports have at most three |
 | Drone Port | catchment / noise / maintenance | 4 / 1 / 10 | |
 | Drones family | minimum market tier | town | Villages get no drone ports |
 | Drones family | markets | mail | Freight by drone not enabled |
 | Metro & Regional | drone adoption delay | 1 year | AeroLink's is 2 years, from its built-in rule |
 | Hyperloop track (`HYPL`) | introduction date | 1 Jan 2030 | Capsules are due in August 2028, to be there when the pod arrives |
 | Hyperloop track | speed limit / build cost / maintenance | 1100 km/h / 2000 / 600 | A 113-tile line cost about 2.5 million in 2041 |
-| Hyperloop track | graphics | plain rail | Tube art does not exist yet |
+| Hyperloop track | graphics | own 3D models | The tube takes the place of the overhead wire |
 | Hyperloop Propulsion Pod | speed / power / weight | 1000 km/h / 12000 kW / 40 t | About 200,000 profit a year on a 100-tile test line |
 | Hyperloop Propulsion Pod | cost factor / running cost factor | 160 / 150 | |
 | Hyperloop capsules | capacity | 75 passengers / 60 mail | |
@@ -32,12 +32,12 @@ record the decision here.
 | Reusable Rocket | speed / range | 1800 km/h / unlimited | |
 | Reusable Rocket | capacity | 200 passengers + 40 mail | Refits to passengers, mail, express and armoured cargo (goods, valuables), not bulk or piece goods |
 | Reusable Rocket | cost factor / running cost factor | 250 / 200 | |
-| Reusable Rocket | graphics | base-game Yate Haugan | Handoff rocket art not converted; vertical launch needs engine work |
-| Spaceport | available from / layout | 2025 / city airport (6×6) | Handoff art is a 4×4 launch pad |
+| Reusable Rocket | graphics | own 3D models | A helicopter-type aircraft, so it launches and lands vertically |
+| Spaceport | available from / layout | 2025 / 5×4, two launch pads | Moves like a commuter airport |
 | Spaceport | catchment / noise / maintenance | 6 / 20 / 60 | |
 | Rockets family | minimum market tier / markets | city / passengers, mail, freight | |
 | AeroLink / Integrated Logistics | rocket adoption delay | 2 years / 3 years (freight) | AeroLink's is its built-in rule for any new air family |
-| Data Centre | layout and graphics | temperate bank (in towns) | Handoff art is a 4×4 tower site |
+| Data Centre | layout and graphics | the handoff art, 4×4 flat tiles | Within 25 tiles of a town centre |
 | Data Centre | accepts / produces | valuables, gold or diamonds / nothing | The handoff says "gold from banks"; which bank cargo per climate is open |
 | Data Centre | funding cost multiplier | 255 (the maximum) | The handoff wants about £2 million and the most expensive building |
 | Data Centre | generation | 3 at map generation, 2 later | None before 2020 |
