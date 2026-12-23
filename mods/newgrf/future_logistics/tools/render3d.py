@@ -123,7 +123,7 @@ class Scene:
             return None
         return (max(low[0], clip[0]), max(low[1], clip[1]), max(low[2], 0), min(high[0], clip[2]), min(high[1], clip[3]), high[2])
 
-    def render(self, ground=None, clip=None, anchor=(0, 0, 0), margin=0.25, solid=True, seed=1):
+    def render(self, ground=None, clip=None, anchor=(0, 0, 0), margin=0.25, solid=True, seed=1, detailed=False):
         """Draw the faces of one layer (None for all) inside a clip rectangle. Returns (image at 4x, x, y): the
         position of the image's top left corner relative to the anchor, in 4x pixels and a multiple of 4."""
         faces = [f for f in self.faces if ground is None or f[2] == ground]
@@ -150,6 +150,8 @@ class Scene:
             for i in range(1, len(points) - 1):
                 self._triangle(image, depth, noise, s[[0, i, i + 1]], key[[0, i, i + 1]], points[[0, i, i + 1]], colour, texture,
                                None if clip is None else (*lo, *hi))
+        if detailed:
+            detail(image, depth, seed)
         image[..., :3] *= image[..., 3:] / 255
         small = image.reshape(h // SS, SS, w // SS, SS, 4).mean((1, 3))
         return finish(small, x0 * 4, y0 * 4, solid)
@@ -185,6 +187,27 @@ class Scene:
         image[window][inside] = rgba
 
 
+def detail(image, depth, seed):
+    """Pixel detail as in the handoff art: dark outlines, lit edges, weathering and dither. Works at drawing size."""
+    solid = image[..., 3] > 128
+    rng = np.random.default_rng(seed)
+    h, w = depth.shape
+    step = SS  # One pixel at 4x zoom.
+    around = [np.roll(depth, move, axis) for axis in (0, 1) for move in (step, -step)]
+    outline = solid & np.any([other < depth - 60 for other in around], axis=0)  # Against nothing at all behind.
+    behind = solid & np.any([(other > depth + 2.5) & (other < 1e8) for other in around], axis=0)  # Beside something nearer.
+    blocks = rng.normal(0, 1, (h // (4 * step) + 1, w // (4 * step) + 1)).repeat(4 * step, 0).repeat(4 * step, 1)[:h, :w]
+    grain = rng.normal(0, 1, (h // step + 1, w // step + 1)).repeat(step, 0).repeat(step, 1)[:h, :w]
+    shade = 1 + .025 * blocks + .035 * grain
+    image[..., :3] = np.clip(image[..., :3] * shade[..., None], 0, 255)
+    luminance = image[..., :3].mean(-1)
+    above = np.roll(luminance, step, 0)
+    lit = solid & (luminance > above + 26) & ~outline
+    image[..., :3][lit] = np.clip(image[..., :3][lit] * 1.12 + 10, 0, 255)
+    image[..., :3][behind] *= .5
+    image[..., :3][outline] = (22, 24, 30)
+
+
 def finish(small, x, y, solid):
     """Crop premultiplied pixels at 4x to a multiple of 4 and turn them into an image."""
     alpha = small[..., 3]
@@ -196,6 +219,21 @@ def finish(small, x, y, solid):
     return small[top:bottom, left:right], x + left, y + top, solid
 
 
+def align(sprite):
+    """Crop a sprite at 4x to what is in it, with edges on multiples of 4, so that all zoom levels match."""
+    pixels, x, y, solid = sprite
+    rows, columns = np.where(pixels[..., 3].max(1) > 8)[0], np.where(pixels[..., 3].max(0) > 8)[0]
+    if not len(rows):
+        return np.zeros((4, 4, 4)), 0, 0, False
+    pixels = pixels[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+    x, y = x + int(columns[0]), y + int(rows[0])
+    left, top = x // 4 * 4, y // 4 * 4
+    h, w = pixels.shape[:2]
+    out = np.zeros((-(-(y - top + h) // 4) * 4, -(-(x - left + w) // 4) * 4, 4))
+    out[y - top:y - top + h, x - left:x - left + w] = pixels
+    return out, left, top, solid
+
+
 class Sheet:
     """Sprites packed into one image for each zoom level, and the NML that refers to them."""
 
@@ -203,14 +241,17 @@ class Sheet:
         self.name, self.width = name, width
         self.x = self.y = self.row = 0
         self.placed = []
+        self.known = []
 
     def add(self, sprite):
         """Add a rendered sprite, or None for a blank one. Returns its number."""
         if sprite is None:
             sprite = (np.zeros((4, 4, 4)), 0, 0, False)
-        for number, (known, _, _) in enumerate(self.placed):
+        for number, known in enumerate(self.known):
             if known is sprite:
                 return number
+        self.known.append(sprite)
+        sprite = align(sprite)
         h, w = sprite[0].shape[:2]
         if self.x + w + 4 > self.width:
             self.x, self.y, self.row = 0, self.y + self.row + 4, 0

@@ -32,7 +32,7 @@ record the decision here.
 | Reusable Rocket | speed / range | 1800 km/h / unlimited | |
 | Reusable Rocket | capacity | 200 passengers + 40 mail | Refits to passengers, mail, express and armoured cargo (goods, valuables), not bulk or piece goods |
 | Reusable Rocket | cost factor / running cost factor | 250 / 200 | |
-| Reusable Rocket | graphics | own 3D models | A helicopter-type aircraft, so it launches and lands vertically |
+| Reusable Rocket | graphics | the handoff art, with a white nose | A helicopter-type aircraft, so it launches and lands vertically |
 | Spaceport | available from / layout | 2025 / 5×4, two launch pads | Moves like a commuter airport |
 | Spaceport | catchment / noise / maintenance | 6 / 20 / 60 | |
 | Rockets family | minimum market tier / markets | city / passengers, mail, freight | |

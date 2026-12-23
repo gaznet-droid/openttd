@@ -5,14 +5,15 @@
 #
 #   python3 tools/make_buildings.py
 #
-# The data centre is the handoff art, cut into tiles. The rest are small 3D models in the handoff art's colours,
+# The data centre is the handoff art, cut into tiles, and the spaceport and rocket are put together from pieces of it.
+# The rest are small 3D models in the handoff art's colours,
 # drawn in the game's projection (render3d.py), so they fit the places where the game puts the vehicles.
 import random
 import re
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from render3d import Scene, Sheet
 
@@ -24,7 +25,119 @@ YELLOW, ORANGE, STEEL, RED = (246, 194, 40), (232, 120, 40), (150, 158, 170), (2
 blocks = {}
 
 
-# Airports
+# Airports. Each is a ground picture and a list of pieces that stand on it. A piece is cut into the 32-pixel columns
+# that the game draws for a tile, and each column is drawn by the tile at the piece's front in that column.
+
+def cut(name, polygon, anchor, scale):
+    """Cut a piece out of the handoff art. Points are in thousandths of the picture; anchor is the piece's front corner on
+    the ground; scale is pixels at normal zoom for each thousandth. Returns the image at 4x and the anchor's place in it."""
+    art = Image.open(HERE / f"art/originals/{name}.webp").convert("RGBA")
+    unit = art.width / 1000
+    mask = Image.new("L", art.size)
+    ImageDraw.Draw(mask).polygon([(x * unit, y * unit) for x, y in polygon], fill=255)
+    alpha = np.minimum(np.asarray(art.getchannel("A")), np.asarray(mask))
+    art.putalpha(Image.fromarray(alpha))
+    x0, y0 = min(x for x, _ in polygon), min(y for _, y in polygon)
+    x1, y1 = max(x for x, _ in polygon), max(y for _, y in polygon)
+    art = art.crop([round(v * unit) for v in (x0, y0, x1, y1)])
+    size = [max(1, round(v * scale * 4)) for v in (x1 - x0, y1 - y0)]
+    pixels = np.asarray(art.convert("RGBa").resize(size, Image.LANCZOS)).astype(float)
+    return pixels, (anchor[0] - x0) * scale * 4, (anchor[1] - y0) * scale * 4
+
+
+class Port:
+    def __init__(self, width, height):
+        self.width, self.height = width, height
+        self.left, self.top = width * 128 + 32, 160
+        self.ground = np.zeros((self.top + (width + height) * 64 + 32, (width + height) * 128 + 64, 4))
+        self.pieces = []
+
+    def at(self, x, y, z=0):
+        """Place of a point of the world in the ground picture."""
+        return self.left + (y - x) * 8, self.top + (x + y - z) * 4
+
+    def paint(self, pixels, x, y):
+        """Draw a picture onto the ground. x and y are its top left corner in the ground picture."""
+        x, y = round(x), round(y)
+        h, w = pixels.shape[:2]
+        part = self.ground[y:y + h, x:x + w]
+        part[:] = pixels + part * (1 - pixels[..., 3:] / 255)
+
+    def paint_scene(self, scene, seed=3):
+        pixels, x, y, _ = scene.render(detailed=True, seed=seed)
+        self.paint(pixels, x + self.left, y + self.top)
+
+    def paint_cut(self, piece, x, y, z=0):
+        pixels, ax, ay = piece
+        gx, gy = self.at(x, y, z)
+        self.paint(pixels, gx - ax, gy - ay)
+
+    def stand(self, piece, x, y, footprint, height, roof=None):
+        """Add a standing piece of the handoff art, with its anchor on a point of the ground."""
+        pixels, ax, ay = piece
+        self.pieces.append((pixels, round((y - x) * 8 - ax), round((x + y) * 4 - ay), footprint, height, roof))
+
+    def model(self, scene, footprint, height, roof=None, seed=3):
+        """Add a standing 3D model."""
+        pixels, x, y, _ = scene.render(detailed=True, seed=seed)
+        self.pieces.append((pixels, x, y, footprint, height, roof))
+
+    def ground_tile(self, tx, ty):
+        """A tile's part of the ground picture, with a rim that its neighbours draw the same."""
+        yy, xx = np.mgrid[0:self.ground.shape[0], 0:self.ground.shape[1]]
+        sx, sy = (xx + .5 - self.left) / 4, (yy + .5 - self.top) / 4
+        wx, wy = (sy - sx / 2) / 2, (sy + sx / 2) / 2
+        lift = np.maximum(0, -np.minimum(wx, wy))  # What rises above the back edges goes with the ground below it.
+        keep = np.ones(wx.shape, bool)
+        for at, tile, last in ((wx + lift, tx, self.width - 1), (wy + lift, ty, self.height - 1)):
+            if tile > 0:
+                keep &= at >= tile * 16 - .6
+            if tile < last:
+                keep &= at <= tile * 16 + 16.6
+        part = self.ground * keep[..., None]
+        ox, oy = self.at(tx * 16, ty * 16)
+        rows, columns = np.where(part[..., 3].max(1) > 8)[0], np.where(part[..., 3].max(0) > 8)[0]
+        r0, c0 = oy + (rows[0] - oy) // 4 * 4, ox + (columns[0] - ox) // 4 * 4
+        r1, c1 = r0 + -(-(rows[-1] + 1 - r0) // 4) * 4, c0 + -(-(columns[-1] + 1 - c0) // 4) * 4
+        return part[r0:r1, c0:c1], c0 - ox, r0 - oy, True
+
+    def columns(self):
+        """Every piece cut into columns: (tile, bounding box in the tile, sprite)."""
+        for pixels, x, y, (x0, y0, x1, y1), height, roof in self.pieces:
+            h, w = pixels.shape[:2]
+            for k in range(x // 128, (x + w - 1) // 128 + 1):
+                a, b = max(x, k * 128), min(x + w, k * 128 + 128)
+                part = pixels[:, a - x:b - x]
+                if part[..., 3].max() < 8:
+                    continue
+                middle = (k * 32 + 16) / 2
+                fx, fy = (x1, x1 + middle) if x1 + middle <= y1 else (y1 - middle, y1)
+                fx, fy = np.clip(fx, x0, x1), np.clip(fy, y0, y1)
+                tx = int(np.clip((fx - .01) // 16, 0, self.width - 1))
+                ty = int(np.clip((fy - .01) // 16, 0, self.height - 1))
+                box = [max(x0, tx * 16), max(y0, ty * 16), min(x1, tx * 16 + 16), min(y1, ty * 16 + 16)]
+                bx, by = int(box[0]), int(box[1])
+                size = max(1, int(np.ceil(box[2])) - bx), max(1, int(np.ceil(box[3])) - by)
+                base = 0 if roof is None else roof - 1
+                ox, oy = (by - bx) * 8, (bx + by - base) * 4
+                left, up = (a - ox) // 4 * 4, (y - oy) // 4 * 4
+                padded = np.zeros((-(-(y - oy + h - up) // 4) * 4, -(-(b - ox - left) // 4) * 4, 4))
+                padded[y - oy - up:y - oy - up + h, a - ox - left:b - ox - left] = part
+                yield (tx, ty), (bx - tx * 16, by - ty * 16, *size, base, height if roof is None else 1), (padded, left, up, True)
+
+
+    def picture(self):
+        """The whole airport in one image, pieces from back to front."""
+        room = 400
+        canvas = np.zeros((self.ground.shape[0] + room, self.ground.shape[1], 4))
+        canvas[room:] = self.ground
+        for pixels, x, y, box, _, _ in sorted(self.pieces, key=lambda piece: piece[3][0] + piece[3][1] + piece[3][2] + piece[3][3]):
+            h, w = pixels.shape[:2]
+            part = canvas[y + self.top + room:y + self.top + room + h, x + self.left:x + self.left + w]
+            part[:] = pixels + part * (1 - pixels[..., 3:] / 255)
+        rows, columns = np.where(canvas[..., 3].max(1) > 8)[0], np.where(canvas[..., 3].max(0) > 8)[0]
+        return canvas[rows[0]:rows[-1] + 1, columns[0]:columns[-1] + 1]
+
 
 def pad(s, x, y, r, z=0.2):
     """A landing pad as in the handoff art: dark, with a blue ring, a centre mark and yellow ticks."""
@@ -95,8 +208,7 @@ def drone_port():
     pads the 2 by 2 in front. The game loads drones at (40, 8), (56, 8) and (56, 24); a helistation has no fourth
     place, so the pad at (40, 24) is the one drones cross on their way out of the tower. Drones that come in for
     servicing land by (8, 22) and take off from there, so the low roof there is a landing deck."""
-    s = Scene()
-    s.ground = True
+    port, s = Port(4, 2), Scene()
     s.rect(0, 0, 64, 32, 0, CONCRETE, texture=5)
     s.rect(0, 27, 32, 32, .04, ASPHALT, texture=4)
     for i in range(7):
@@ -113,8 +225,9 @@ def drone_port():
         for y in (8, 24):
             s.disc(x, y, .12, 7.4, (84, 88, 98), n=8, a0=np.pi / 8, a1=np.pi / 8 + 2 * np.pi, texture=3)
             pad(s, x, y, 6.5)
-    s.ground = False
-    top = 86
+    posts(s, [(x, 31.7) for x in range(34, 64, 5)] + [(63.7, y) for y in range(1, 32, 5)], 2.4)
+    port.paint_scene(s)
+    s, top = Scene(), 86
     # Tower: glass between two solid ends, with a lit stripe as on the data centre, and drone bays in the front.
     s.box(1, 1, 0, 31, 14.4, top, WALL, top=(112, 116, 124))
     curtain_wall(s, 1.4, 21, 1.6, 14.4, 26, top - 6)
@@ -144,6 +257,8 @@ def drone_port():
     windows(s, "x", 28.6, 4.5, 11.8, top + 2.4, top + 6, step=1.4)
     mast(s, 25, 6, top + 8, 20)
     s.dome(27, 10, 1.3, top + 8, WHITE)
+    port.model(s, (0, 0, 32, 14.4), 86, roof=86)
+    s = Scene()
     # Low sorting hall with loading docks. Its roof is the deck for drones going in and out of the workshop.
     roof = 21
     s.box(.6, 14.4, 0, 31.4, 27, roof, (206, 210, 216), top=(96, 100, 110))
@@ -165,240 +280,231 @@ def drone_port():
     for i, colour in enumerate((WHITE, None, BLUE, WHITE, None, WHITE, BLUE)):
         if colour:
             van(s, 2.2 + i * 4.15, 27.6, colour)
+    port.model(s, (0, 14.4, 32, 32), 21, roof=21)
     for x, y in ((63, 16), (48, .8)):
-        lamp(s, x, y, 9)
-    posts(s, [(x, 31.7) for x in range(34, 64, 5)] + [(63.7, y) for y in range(1, 32, 5)], 2.4)
-    return s, (4, 2)
+        s = Scene()
+        art_lamp(s, x, y, 9)
+        port.model(s, (x - .5, y - .5, x + .5, y + .5), 11)
+    return port
 
 
-def lattice(s, x, y, half, top, colour, step=6):
-    """A square lattice tower, with its two visible sides braced."""
-    x0, x1, y0, y1 = x - half, x + half, y - half, y + half
-    for px in (x0, x1):
-        for py in (y0, y1):
-            s.line((px, py, 0), (px, py, top), .45, colour)
-    for i in range(int(top // step)):
-        a, b = i * step, i * step + step
-        for p, q in (((x0, y1), (x1, y1)), ((x1, y0), (x1, y1))):
-            s.line((*p, b), (*q, b), .32, colour)
-            s.line((*p, a), (*q, b), .22, STEEL)
-            s.line((*q, a), (*p, b), .22, STEEL)
+
+def fence(s, width, height, gaps=()):
+    """A low wall with yellow posts round the site, as in the handoff art."""
+    w, h = width * 16, height * 16
+    wall = (74, 78, 86)
+    for axis, fixed, length in (("x", .5, w), ("y", .5, h), ("x", h - .5, w), ("y", w - .5, h)):
+        for i in range(int(length // 2)):
+            a = .5 + i * 2
+            b = min(a + 2, length - .5)
+            if any(axis == g[0] and abs(fixed - g[1]) < 1 and g[2] <= a < g[3] for g in gaps):
+                continue
+            box = (a, fixed - .15, 0, b, fixed + .15, 1.7) if axis == "x" else (fixed - .15, a, 0, fixed + .15, b, 1.7)
+            s.box(*box, wall, top=(150, 154, 160))
+            if i % 2 == 0:
+                x, y = (a, fixed) if axis == "x" else (fixed, a)
+                s.box(x - .24, y - .24, 0, x + .24, y + .24, 3.6, YELLOW, top=(255, 232, 130))
 
 
-def launch_tower(s, x, y, reach):
-    """A launch tower with a crane, a lift shaft and three arms to a rocket `reach` units to its north-east."""
-    top = 78
-    lattice(s, x, y, 1.6, top, (214, 92, 52))
-    s.box(x - .5, y - .5, 0, x + .5, y + .5, top, (120, 126, 138))
-    for z in (24, 48, 72):
-        s.box(x - 2, y - 2, z, x + 2, y + 2, z + .9, PALE)
-    s.box(x - 2.2, y - 2.2, top, x + 2.2, y + 2.2, top + 6, DARK, top=PALE)
-    windows(s, "y", y + 2.2, x - 2, x + 2.4, top + 1.6, top + 4.2, step=1.1)
-    windows(s, "x", x + 2.2, y - 2, y + 2.4, top + 1.6, top + 4.2, step=1.1)
-    s.line((x + 3, y, top + 9), (x - reach - 1, y, top + 9), .6, YELLOW)
-    s.line((x, y, top + 6), (x, y, top + 14), .5, YELLOW)
-    s.line((x, y, top + 14), (x - reach, y, top + 9), .22, DARK)
-    s.box(x + 2.2, y - .7, top + 6.6, x + 3.8, y + .7, top + 10, DARK)
-    mast(s, x, y, top + 14, 6)
-    for z in (18, 40, 56):
-        end = x - reach + 1.2
-        s.line((x, y + 1.4, z), (end, y + 2.6, z), .8, (72, 78, 92))
-        s.line((x, y + 1.4, z - 5), (end, y + 2.6, z), .35, STEEL)
-        s.box(end - .5, y + 2, z - 1.6, end + .6, y + 3.4, z + 1.6, WHITE)
+def slabs(s, x0, y0, x1, y1, base, size=4, z=.02, seed=1, spread=9):
+    """Paving in slabs of slightly different shades, with dark joints and some stains."""
+    rng = random.Random(seed)
+    s.rect(x0, y0, x1, y1, z, tuple(c - 34 for c in base))
+    x = x0
+    while x < x1 - .01:
+        y = y0
+        while y < y1 - .01:
+            d = rng.uniform(-spread, spread) - (14 if rng.random() < .08 else 0)
+            s.rect(x + .1, y + .1, min(x + size, x1) - .06, min(y + size, y1) - .06, z + .02, tuple(c + d for c in base), texture=5)
+            y += size
+        x += size
 
 
-def spaceport():
-    """5 by 4 tiles, on the commuter airport's movements: hangar at (4, 0); the game lands and
-    launches helicopters at (40, 8) and (56, 8), so the launch pads are there."""
-    s = Scene()
-    s.ground = True
-    s.rect(0, 0, 80, 64, 0, (112, 142, 82), texture=9)
-    s.rect(28, .6, 79.4, 17.4, .02, CONCRETE, texture=5)
-    s.rect(1, 1, 28, 17.4, .02, PALE, texture=4)
-    s.rect(1, 36, 79, 63, .02, CONCRETE, texture=5)
-    for i in range(1, 10):
-        s.rect(i * 8 - .08, 36, i * 8 + .08, 63, .03, (130, 130, 126))
-    for y in (44, 52, 60):
-        s.rect(1, y - .08, 79, y + .08, .03, (130, 130, 126))
-    # Crawlerway from the assembly building to the pads.
-    gravel, track = (176, 158, 126), (140, 122, 96)
-    s.rect(30, 18, 78.6, 27, .06, gravel, texture=10)
-    s.rect(64.4, 11, 78.6, 27, .06, gravel, texture=10)
-    for y in (19.6, 23.4):
-        s.rect(30, y, 78.6, y + 1.8, .08, track, texture=8)
-    for x in (40, 56):
-        s.rect(x - 4, 13, x + 4, 18.2, .07, gravel, texture=10)
-        for d in (-3, 1.4):
-            s.rect(x + d, 13, x + d + 1.6, 19.7, .08, track, texture=8)
-        s.disc(x, 8, .1, 7.9, (164, 160, 150), n=8, a0=np.pi / 8, a1=np.pi / 8 + 2 * np.pi, texture=5)
-        s.disc(x, 8, .12, 7.0, (98, 95, 92), texture=7)
-        s.disc(x, 8, .14, 7.0, YELLOW, inner=6.5)
-        for a in range(16):  # Hazard marks round the edge.
-            s.disc(x, 8, .16, 7.0, DARK, inner=6.5, n=1, a0=a * np.pi / 8, a1=a * np.pi / 8 + .19)
-        s.disc(x, 8, .15, 4.9, BLUE, inner=4.5)
-        s.disc(x, 8, .15, 3.6, (52, 48, 46), texture=8)  # Scorched steel mount over the flame trench.
-        s.rect(x - 1.1, 1.2, x + 1.1, 5, .17, (34, 32, 34))
-        for i in range(5):
-            s.rect(x - 1.1, 1.5 + i * .7, x + 1.1, 1.7 + i * .7, .18, STEEL)
-    s.disc(8.5, 9, .08, 8, (190, 190, 184), texture=3)
-    # Road and car park in front.
-    s.rect(1, 29.5, 79, 34, .06, ASPHALT, texture=4)
-    for x in range(3, 77, 4):
-        s.rect(x, 31.6, x + 2, 31.9, .1, WHITE)
-    s.rect(24, 55.2, 60, 62.7, .06, ASPHALT, texture=4)
-    rng = random.Random(4)
-    for i in range(17):
-        s.rect(25 + i * 2, 55.6, 25.15 + i * 2, 58.4, .1, WHITE)
-        if rng.random() < .75:
-            colour = rng.choice([WHITE, BLUE, RED, STEEL, DARK, YELLOW])
-            s.box(25.5 + i * 2, 56, .1, 26.7 + i * 2, 58.1, 1.6, colour)
-            s.box(25.6 + i * 2, 56.5, 1.6, 26.6 + i * 2, 57.5, 2.6, GLASS)
-    s.ground = False
-    # Mission control: a round glass tower on a stepped base.
-    s.cylinder(8.5, 9, 6.6, 0, 7, WHITE, top=(196, 200, 206), n=40)
-    s.turned(8.5, 9, [(6.64, 2, GLASS), (6.64, 5.6, GLASS)], 40)
-    s.cylinder(8.5, 9, 3.6, 7, 34, WALL, n=32)
-    for i in range(5):
-        s.turned(8.5, 9, [(3.64, 9 + i * 5, GLASS), (3.64, 12.4 + i * 5, GLASS)], 32)
-    s.turned(8.5, 9, [(3.6, 33, WHITE), (5.4, 37, WHITE), (5.4, 38, (56, 120, 172)), (5.8, 43, WHITE), (5.8, 44.5, WHITE)], 36)
-    s.disc(8.5, 9, 44.5, 5.8, PALE)
-    s.turned(8.5, 9, [(5.84, 43, BLUE), (5.84, 44.4, BLUE)], 36)
-    s.dome(8.5, 9, 2.4, 44.5, WHITE)
-    mast(s, 11.6, 9, 44.5, 15)
-    # Water tower for the pads' sound suppression.
-    s.cylinder(21, 5, .8, 0, 34, STEEL)
-    s.turned(21, 5, [(.8, 30, STEEL), (3.4, 36, WHITE), (3.4, 41, WHITE)])
-    s.dome(21, 5, 3.4, 41, WHITE, height=5)
-    s.turned(21, 5, [(3.44, 37, BLUE), (3.44, 39.4, BLUE)])
-    # Propellant tanks.
-    for x in (26.4, 30.4):
-        s.cylinder(x, 3, 1.7, 0, 22, WHITE)
-        s.dome(x, 3, 1.7, 22, WHITE, height=2.6)
-        s.turned(x, 3, [(1.74, 15, BLUE), (1.74, 17, BLUE)])
-    for x in (25.4, 29.2):
-        s.dome(x, 9.5, 1.9, 4, WHITE, n=20)
-        s.cylinder(x, 9.5, 1.9, 1, 4, WHITE)
-    s.line((25, 12.6, 1.2), (33.5, 12.6, 1.2), .5, STEEL)
-    s.line((33.5, 12.6, 1.2), (33.5, 8, 1.2), .5, STEEL)
-    launch_tower(s, 46.6, 3, 6.6)
-    launch_tower(s, 62.4, 3, 6.4)
-    # Lightning mast.
-    for x, y in ((17, 1.6),):
-        s.line((x, y, 0), (x, y, 92), .4, WHITE)
-        s.dome(x, y, .5, 92, RED, n=10)
-    # Assembly building. This is the depot.
-    x0, x1, depth, height = 65.4, 78.8, 12, 46
-    s.box(x0, 1, 0, x1, depth, height, (212, 215, 220), top=(150, 154, 162))
-    s.wall_y(depth + .03, x0 + .4, x0 + 2.2, 0, height, (150, 156, 168))
-    s.wall_y(depth + .03, x1 - 2.2, x1 - .4, 0, height, (150, 156, 168))
-    s.wall_y(depth + .03, x0 + 3, x1 - 3, 0, height - 12, (58, 62, 72))
-    for i in range(9):
-        s.wall_y(depth + .05, x0 + 3, x1 - 3, 13 + i * 5.4, 13.6 + i * 5.4, (90, 96, 108))
-    s.wall_y(depth + .06, x0 + 3, x1 - 3, 0, 12, (22, 24, 30))
-    s.wall_y(depth + .07, x0 + 3, x1 - 3, 11, 12.2, YELLOW)
-    s.wall_y(depth + .05, x0 + 3, x1 - 3, height - 9, height - 3, BLUE)
-    s.wall_x(x1 + .03, 1, depth, height - 9, height - 3, BLUE)
-    s.wall_x(x1 + .03, 2.4, 4.6, 6, height - 13, (150, 156, 168))
-    s.wall_x(x1 + .03, 8.4, 10.6, 6, height - 13, (150, 156, 168))
-    s.wall_x(x1 + .05, 5.6, 7.4, 6, height - 13, GLASS, lit=False)
-    for x in (67.5, 72.5):
-        s.box(x, 3, height, x + 3.4, 6.4, height + 3.5, PALE)
-        s.disc(x + 1.7, 4.7, height + 3.55, 1.1, DARK)
-    mast(s, 77, 9.5, height, 10)
-    # Terminal: a long hall with a curved white roof over a glass front.
-    s.box(25, 39, 0, 59, 50, 8, WALL)
-    curtain_wall(s, 25.3, 59, 39.3, 50, 0, 8, floor=8, step=1.7)
-    steps = np.linspace(0, np.pi, 15)
-    arc = [(44.5 - 7 * np.cos(t), 8 + 9 * np.sin(t)) for t in steps]
-    for k in range(17):
-        a, b = 24 + k * 36 / 17, 24 + (k + 1) * 36 / 17
-        for (ya, za), (yb, zb) in zip(arc[:-1], arc[1:]):
-            normal = np.array([0, (ya + yb) / 2 - 44.5, 5.0])
-            glazed = k % 4 == 2 and ya > 40 and yb < 49.5
-            s.face([(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb)], (96, 160, 205) if glazed else WHITE,
-                   shade=normal / np.linalg.norm(normal))
-    for (ya, za), (yb, zb) in zip(arc[:-1], arc[1:]):
-        s.face([(60, ya, 8), (60, yb, 8), (60, yb, zb), (60, ya, za)], (70, 140, 190), shade=(1, 0, 0), lit=False)
-        s.line((60.1, ya, za), (60.1, yb, zb), .5, BLUE)
-    s.box(38, 50, 0, 46, 53.4, 5, WHITE, top=PALE)
-    s.wall_y(53.43, 38.4, 45.6, .4, 3.8, GLASS, lit=False)
-    # Propellant plant.
-    for x, y in ((5.5, 41), (12, 41), (5.5, 48), (12, 48)):
-        s.turned(x, y, [(.9, 0, STEEL), (1.5, 1.6, STEEL)])
-        s.turned(x, y, [(2.9 * np.cos(t), 8.5 + 6.9 * np.sin(t), WHITE) for t in np.linspace(-1.35, 1.57, 14)], 26)
-        s.turned(x, y, [(2.95, 7.7, BLUE), (2.95, 9.3, BLUE)], 26)
-    s.line((2, 44.5, 1.2), (20, 44.5, 1.2), .6, STEEL)
-    s.line((20, 44.5, 1.2), (20, 36.5, 1.2), .6, STEEL)
-    s.line((8.8, 38, 1.2), (8.8, 51, 1.2), .6, STEEL)
-    for i in range(3):
-        s.box(3 + i * 5, 55, 0, 6.8 + i * 5, 60.6, 6, PALE)
-        s.disc(4.9 + i * 5, 57.8, 6.05, 1.5, DARK)
-    # Tracking dish.
-    s.cylinder(70, 45, 2.4, 0, 5, PALE)
-    s.line((70, 45, 5), (70, 45, 11), .9, STEEL)
+def launch_mark(s, x, y, r, z=.3):
+    """A flat landing pad: dark, with the blue ring and yellow ticks of the drone port's art."""
+    s.disc(x, y, z, r, (92, 96, 104), n=40, texture=4)
+    s.disc(x, y, z + .02, r * .93, (46, 48, 54), n=40, texture=6)
+    s.disc(x, y, z + .04, r * .86, BLUE, inner=r * .70, n=40)
+    for i in range(4):
+        a = i * np.pi / 2
+        s.disc(x, y, z + .06, r * .86, WHITE, inner=r * .70, n=1, a0=a - .16, a1=a + .16)
+        s.disc(x, y, z + .06, r * .98, YELLOW, inner=r * .88, n=1, a0=a + .70, a1=a + .87)
+    s.disc(x, y, z + .05, r * .30, WHITE, n=20)
+    s.disc(x, y, z + .07, r * .16, BLUE, n=16)
+    rng = random.Random(int(x * 3 + y))
+    for _ in range(9):  # Scorching.
+        a, d = rng.uniform(0, 6.3), rng.uniform(0, r * .6)
+        s.disc(x + d * np.cos(a), y + d * np.sin(a), z + .045, rng.uniform(.3, .9), (34, 34, 38), n=8)
+
+
+# Pieces of the handoff art, by outline, front corner and scale.
+TOWER = ("spaceport_empty", [(378, 95), (500, 95), (640, 215), (640, 440), (491, 440), (491, 714), (386, 714), (376, 440)], (437, 714))
+MOUNT = ("spaceport_empty", [(322, 752), (388, 712), (490, 690), (512, 660), (612, 660), (632, 690), (730, 758), (730, 772), (642, 768),
+                             (688, 790), (616, 824), (455, 824), (374, 780), (322, 762)], (565, 700))
+HANGAR = ("spaceport_empty", [(78, 616), (195, 548), (242, 560), (362, 620), (362, 682), (222, 760), (78, 692)], (222, 760))
+TANKS = ("spaceport_empty", [(684, 556), (712, 542), (741, 556), (741, 570), (766, 566), (797, 582), (797, 690), (766, 708), (735, 692),
+                             (684, 668)], (752, 706))
+LYING_TANK = ("spaceport_empty", [(780, 668), (800, 654), (886, 690), (888, 725), (866, 744), (835, 738), (780, 704)], (842, 742))
+TERMINAL = ("distribution_centre", [(10, 635), (98, 588), (98, 540), (112, 372), (498, 173), (984, 432), (992, 634), (496, 906)], (496, 904))
+OFFICE = ("data_centre", [(285, 688), (353, 659), (485, 735), (561, 716), (561, 800), (490, 838), (420, 847), (285, 778)], (420, 846))
+GREEN_HALL = ("data_centre", [(112, 662), (178, 633), (286, 690), (286, 742), (226, 769), (112, 706)], (226, 768))
+CONTROL = ("drone_port", [(477, 352), (516, 334), (516, 330), (534, 328), (537, 296), (546, 296), (547, 312), (578, 291), (643, 327), (643, 343),
+                          (662, 354), (662, 384), (568, 460), (477, 404)], (568, 461))
+
+
+def sphere_tank(s, x, y, r=2.7):
+    for i in range(6):
+        a = i * np.pi / 3
+        s.line((x + r * .8 * np.cos(a), y + r * .8 * np.sin(a), 0), (x + r * .8 * np.cos(a), y + r * .8 * np.sin(a), 7), .35, STEEL)
+    centre = 3.2 + r * 2.45
+    s.turned(x, y, [(r * np.cos(t), centre + r * 2.45 * np.sin(t), BLUE if -.12 < t < .12 else WHITE)
+                    for t in np.linspace(-1.5, 1.57, 20)], 30)
+
+
+def dish(s, x, y, r=4.4):
+    """A tracking dish that looks up and towards the viewer."""
+    s.box(x - 2.2, y - 2.2, 0, x + 2.2, y + 2.2, 5, PALE)
+    s.line((x, y, 5), (x, y, 11), 1.1, (96, 102, 114))
     aim = np.array([.55, .55, .63]) / np.linalg.norm([.55, .55, .63])
     side = np.cross(aim, [0, 0, 1.0]) / np.linalg.norm(np.cross(aim, [0, 0, 1.0]))
     up = np.cross(side, aim)
 
     def tilt(p, direction=False):
         moved = side * p[0] + up * p[1] + aim * p[2]
-        return moved if direction else np.array([70, 45, 13]) + moved * (1, 1, 2.45)
-    rings = [(5.2, 1.6), (3.9, .9), (2.6, .4), (1.3, .1), (.01, 0)]
-    for (r0, a0), (r1, a1) in zip(rings[:-1], rings[1:]):
-        for i in range(28):
-            a, b = i * 2 * np.pi / 28, (i + 1) * 2 * np.pi / 28
+        return moved if direction else np.array([x, y, 13]) + moved * (1, 1, 2.45)
+    rings = [(r, 1.4), (r * .93, 1.15), (r * .7, .65), (r * .45, .27), (r * .2, .06), (.01, 0)]
+    for n, ((r0, a0), (r1, a1)) in enumerate(zip(rings[:-1], rings[1:])):
+        for i in range(24):
+            a, b = i * 2 * np.pi / 24, (i + 1) * 2 * np.pi / 24
             quad = [(r0 * np.cos(a), r0 * np.sin(a), a0), (r0 * np.cos(b), r0 * np.sin(b), a0),
                     (r1 * np.cos(b), r1 * np.sin(b), a1), (r1 * np.cos(a), r1 * np.sin(a), a1)]
-            inward = np.array([-(a0 - a1) * np.cos((a + b) / 2), -(a0 - a1) * np.sin((a + b) / 2), 1.0])
-            s.face([tilt(p) for p in quad], WHITE, shade=tilt(inward / np.linalg.norm(inward), True))
-    s.line(tilt((0, 0, 0)), tilt((0, 0, 3)), .3, DARK)
-    s.box(65, 54, 0, 76, 60, 7, WHITE, top=(150, 154, 162))
-    windows(s, "y", 60, 65.6, 75.8, 2, 5, step=1.6)
-    windows(s, "x", 76, 54.6, 59.8, 2, 5, step=1.6)
-    for x in range(3, 78, 5):
-        tree(s, x + rng.random(), 28.4, .7 + rng.random() * .3)
-    for x, y in ((19, 13), (23, 14.4), (16, 15), (18.4, 9.4), (2.5, 15.6), (22, 40), (22, 47), (62.5, 41), (63, 52), (21, 60), (62, 61)):
-        tree(s, x, y, .8 + rng.random() * .35)
-    posts(s, [(x, 63.6) for x in range(1, 80, 5)] + [(79.6, y) for y in range(1, 64, 5)] +
-          [(x, .5) for x in range(1, 80, 5)] + [(.5, y) for y in range(1, 64, 5)], 2.4)
-    for x, y in ((31, 16.6), (64, 28.4), (22, 35), (61, 35), (79, 28), (41, 63)):
-        lamp(s, x, y, 10)
-    return s, (5, 4)
+            inward = np.array([-(a0 - a1) * np.cos((a + b) / 2), -(a0 - a1) * np.sin((a + b) / 2), .8])
+            colour = (120, 126, 138) if n == 0 else tuple(c - (16 if i % 3 == 0 else 0) for c in WHITE)
+            s.face([tilt(p) for p in quad], colour, shade=tilt(inward / np.linalg.norm(inward), True))
+    for a in (.5, 2.6, 4.7):
+        s.line(tilt((r * .8 * np.cos(a), r * .8 * np.sin(a), .9)), tilt((0, 0, 3)), .22, DARK)
+    s.line(tilt((0, 0, 2.4)), tilt((0, 0, 3.4)), .7, RED)
 
 
-# The drone port's tower, by row: height of the roof. The game sorts a vehicle above a building's box in front of it
-# and one below it behind, so with only the roof as the box, drones are hidden while they move about inside and come
-# out through the roof deck or the door.
-ROOF_ONLY = {("drone_port", 0): 86, ("drone_port", 1): 21}
+def art_lamp(s, x, y, height=11):
+    """A lamp post as in the handoff art: black and yellow, with a round light."""
+    s.cylinder(x, y, .42, 0, height, (34, 36, 42), n=8)
+    s.cylinder(x, y, .46, height * .42, height * .58, YELLOW, n=8)
+    s.dome(x, y, .75, height, (255, 214, 84), height=2.4, n=10)
 
 
-def airport(name, model):
-    scene, (width, height) = model
+def spaceport():
+    """5 by 4 tiles, on the commuter airport's movements. The game lands and launches helicopters at (40, 8) and
+    (56, 8), where the launch mounts are, and lands those that come for servicing at (69, 19), in front of the hangar
+    at (4, 0), so there is a landing pad there too. Most buildings are cut from the handoff art."""
+    port = Port(5, 4)
+    s = Scene()
+    slabs(s, 0, 0, 80, 64, (142, 139, 132), seed=1)
+    slabs(s, 31, .6, 65, 17, (164, 154, 138), size=3, z=.06, seed=2)
+    # The road the transporters use, with the rails and warning stripes of a launch site.
+    s.rect(30, 18, 79, 26.4, .1, (62, 64, 70), texture=6)
+    for y in (18.2, 26):
+        for i in range(24):
+            s.rect(30.4 + i * 2, y, 31.4 + i * 2, y + .35, .14, YELLOW)
+    for y in (20.3, 23.6):
+        s.rect(30, y, 79, y + .28, .14, (150, 146, 140))
+        s.rect(30, y + .28, 79, y + .5, .14, (36, 38, 42))
+    for x in (40, 56):
+        s.rect(x - 3.4, 12, x + 3.4, 20, .13, (62, 64, 70), texture=6)
+        for d in (-1.8, 1.5):
+            s.rect(x + d, 13, x + d + .28, 20.3, .15, (150, 146, 140))
+    s.rect(64.6, 13, 79, 26.4, .11, (62, 64, 70), texture=6)
+    launch_mark(s, 69, 19, 5.6)
+    # Service road, with parking.
+    s.rect(1, 29, 79, 34.6, .1, (70, 72, 77), texture=6)
+    for x in range(3, 77, 4):
+        s.rect(x, 31.6, x + 2, 32, .14, WHITE)
+    for y in (29.2, 34):
+        s.rect(1, y, 79, y + .3, .14, (176, 174, 166))
+    s.rect(1.2, 36, 27, 62.6, .1, (86, 88, 92), texture=6)
+    for x0, y0, x1, y1 in ((2, 37, 26, 37.4), (2, 61.6, 26, 62), (2, 37, 2.4, 62), (25.6, 37, 26, 62)):
+        s.rect(x0, y0, x1, y1, .14, YELLOW)
+    s.rect(57, 36, 79, 46, .1, (86, 88, 92), texture=6)
+    rng = random.Random(4)
+    for i in range(10):
+        s.rect(58 + i * 2, 36.6, 58.2 + i * 2, 40, .14, WHITE)
+    fence(s, 5, 4, gaps=(("y", 79.5, 28, 35),))
+    for i in range(10):
+        if rng.random() < .8:
+            colour = rng.choice([WHITE, BLUE, RED, STEEL, (60, 64, 74), YELLOW])
+            s.box(58.5 + i * 2, 36.9, .3, 59.8 + i * 2, 39.5, 1.9, colour)
+            s.box(58.65 + i * 2, 37.5, 1.9, 59.65 + i * 2, 38.7, 3, (50, 70, 96), top=colour)
+    port.paint_scene(s)
+    mount = cut(*MOUNT, .105)
+    for x in (40, 56):
+        port.paint_cut(mount, x, 8, MOUNT_HEIGHT)
+        port.stand(cut(*TOWER, .108), x + .2, 1.9, (x - 2, .4, x + 2, 2.6), 72)
+    port.stand(cut(*HANGAR, .19), 79.4, 13.2, (66, .4, 79.4, 13.2), 38, roof=36)
+    port.stand(cut(*TANKS, .15), 30.6, 5.2, (25, .8, 30.6, 5.2), 24)
+    port.stand(cut(*TANKS, .15), 24.6, 5.2, (19, .8, 24.6, 5.2), 24)
+    for x in (20.5, 25.5, 30.5):
+        port.stand(cut(*LYING_TANK, .125), x, 12.6, (x - 3, 8, x, 12.6), 9)
+    # Control tower: the handoff art's rooftop block on a shaft.
+    s = Scene()
+    s.box(2, 2, 0, 15, 14, 9, (120, 124, 132), top=(142, 146, 152))
+    windows(s, "y", 14, 2.8, 14.8, 2.4, 6.4, step=1.7)
+    windows(s, "x", 15, 2.8, 13.8, 2.4, 6.4, step=1.7)
+    s.wall_y(14.03, 2, 15, 7.6, 8.8, BLUE)
+    s.wall_x(15.03, 2, 14, 7.6, 8.8, BLUE)
+    s.box(4.4, 4.4, 9, 11.6, 11, 40, (104, 110, 122), top=PALE)
+    for i in range(6):
+        s.wall_y(11.03, 4.4, 11.6, 13 + i * 5, 13.4 + i * 5, (70, 74, 84))
+        s.wall_x(11.63, 4.4, 11, 13 + i * 5, 13.4 + i * 5, (70, 74, 84))
+    s.wall_y(11.04, 7.4, 8.6, 9, 40, (64, 150, 255), lit=False)
+    s.wall_x(11.64, 7.2, 8.2, 11, 38, GLASS, lit=False)
+    port.model(s, (2, 2, 15, 14), 60)
+    pixels, ax, ay = cut(*CONTROL, .20)
+    port.pieces.append((pixels, round((12.6 - 13.2) * 8 - ax), round((12.6 + 13.2 - 37) * 4 - ay), (2, 2, 15, 14), 60, None))
+    port.stand(cut(*TERMINAL, .103), 55, 62.4, (30, 38.4, 50, 62.4), 28)
+    port.stand(cut(*OFFICE, .165), 77.6, 60.6, (66, 49.6, 77.6, 60.6), 20)
+    port.stand(cut(*GREEN_HALL, .165), 64.4, 60.6, (59.4, 51, 64.4, 60.6), 14)
+    s = Scene()
+    for x, y in ((7, 42), (14, 42), (7, 49), (14, 49)):
+        sphere_tank(s, x, y)
+    s.line((3, 45.5, 1.5), (22, 45.5, 1.5), .55, STEEL)
+    s.line((10.5, 39, 1.5), (10.5, 52, 1.5), .55, STEEL)
+    port.model(s, (3, 38, 17, 52), 18)
+    s = Scene()
+    dish(s, 21.4, 56.4)
+    port.model(s, (19, 54, 24, 59), 24)
+    for x in (6.6, 11.4, 16.2):
+        port.stand(cut(*LYING_TANK, .125), x, 60.6, (x - 3, 56, x, 60.6), 9)
+    for x, y in ((31, 27.6), (47, 27.6), (62.6, 27.6), (28.4, 46), (28.4, 60), (57, 47), (18, 27.6), (4, 27.6)):
+        s = Scene()
+        art_lamp(s, x, y)
+        port.model(s, (x - .5, y - .5, x + .5, y + .5), 13)
+    return port
+
+
+# How far above the ground a rocket stands on a launch mount, in pixels at normal zoom.
+MOUNT_HEIGHT = 7
+
+
+def airport(name, port):
     sheet, text, layout = Sheet(name), [], []
-    for y in range(height):
-        for x in range(width):
-            clip = (x * 16, y * 16, x * 16 + 16, y * 16 + 16)
-            number, tag = y * width + x, f"{name}_{x}_{y}"
-            text.append(sheet_entry(sheet, f"{tag}_ground", [scene.render(True, clip, (*clip[:2], 0))]))
-            building, bounds = "", scene.bounds(clip)
-            if bounds:
-                origin = (int(bounds[0]) - clip[0], int(bounds[1]) - clip[1])
-                size = [max(1, int(np.ceil(bounds[i + 3])) - clip[i] - origin[i]) for i in (0, 1)]
-                tall = min(127, int(np.ceil(bounds[5])))
-                place, base = f"zextent: {tall};", 0
-                if (name, y) in ROOF_ONLY and x < 2:
-                    base = ROOF_ONLY[name, y] - 1
-                    place = f"zoffset: {base}; zextent: 1;"
-                part = scene.render(False, clip, (clip[0] + origin[0], clip[1] + origin[1], base))
-                text.append(sheet_entry(sheet, f"{tag}_building", [part]))
-                building = (f"    building {{ sprite: {tag}_building(0); xoffset: {origin[0]}; yoffset: {origin[1]}; "
-                            f"xextent: {size[0]}; yextent: {size[1]}; {place} }}\n")
-            text.append(f"spritelayout {tag}_layout {{\n    ground {{ sprite: {tag}_ground(0); }}\n{building}}}\n"
+    parts = {}
+    for tile, box, sprite in port.columns():
+        parts.setdefault(tile, []).append((box, sprite))
+    for y in range(port.height):
+        for x in range(port.width):
+            number, tag = y * port.width + x, f"{name}_{x}_{y}"
+            standing = parts.get((x, y), [])
+            text.append(sheet_entry(sheet, f"{tag}_sprites", [port.ground_tile(x, y)] + [sprite for _, sprite in standing]))
+            lines = [f"    ground {{ sprite: {tag}_sprites(0); }}\n"]
+            for i, ((bx, by, wide, deep, base, tall), _) in enumerate(standing):
+                lines.append(f"    building {{ sprite: {tag}_sprites({i + 1}); xoffset: {bx}; yoffset: {by}; zoffset: {base}; "
+                             f"xextent: {wide}; yextent: {deep}; zextent: {tall}; }}\n")
+            text.append(f"spritelayout {tag}_layout {{\n{''.join(lines)}}}\n"
                         f"item(FEAT_AIRPORTTILES, {tag}, {TILE_IDS[name] + number}) {{\n"
                         f"    property {{ substitute: 0; }}\n    graphics {{ default: {tag}_layout; }}\n}}")
             layout.append(f"    {x}, {y}: {tag};")
     # The picture in the build window: the whole airport at a smaller size.
-    pixels, _, _, _ = scene.render()
+    pixels = port.picture()
     step = 2
     h, w = pixels.shape[0] // (4 * step) * 4 * step, pixels.shape[1] // (4 * step) * 4 * step
     small = pixels[:h, :w].reshape(h // step, step, w // step, step, 4).mean((1, 3))
@@ -423,53 +529,99 @@ TILE_IDS = {"drone_port": 0, "spaceport": 8}
 
 # Reusable rocket
 
-SKIN = (288, 292, 300)  # Brighter than white: a rocket has no lit top, only sides.
-ROCKET = [(1.0, 0, DARK), (1.45, 3, (70, 74, 84)), (1.6, 5, SKIN), (1.6, 21, BLUE), (1.6, 23, SKIN), (1.6, 33, DARK),
-          (1.6, 38, SKIN), (1.6, 45, BLUE), (1.6, 46.5, SKIN), (1.75, 47.5, SKIN), (1.75, 52, SKIN), (1.45, 55, DARK),
-          (.9, 57.8, DARK), (.05, 59.5, DARK)]
+ROCKET_TALL = 60  # Pixels at normal zoom.
 
 
-def rocket_model(matrix=None, legs=True):
-    s = Scene()
-    put = matrix or (lambda p, direction=False: np.asarray(p, float))
-    s.turned(0, 0, ROCKET, 24, matrix=matrix)
-    for i in range(4):
-        a = i * np.pi / 2 + .5
-        ca, sa = np.cos(a), np.sin(a)
-        if legs:  # Landing legs out, for standing on the pad.
-            s.line(put((1.4 * ca, 1.4 * sa, 9)), put((4.0 * ca, 4.0 * sa, 0)), .5, DARK)
-            s.line(put((1.3 * ca, 1.3 * sa, 3.5)), put((3.7 * ca, 3.7 * sa, .8)), .35, STEEL)
-            s.line(put((3.5 * ca, 3.5 * sa, .2)), put((4.5 * ca, 4.5 * sa, .2)), .6, DARK)
-        else:
-            s.line(put((1.6 * ca, 1.6 * sa, 3.5)), put((1.7 * ca, 1.7 * sa, 12)), .7, DARK)
-        s.line(put((1.5 * ca, 1.5 * sa, 35)), put((3.0 * ca, 3.0 * sa, 35.3)), .8, STEEL)  # Grid fins.
-    return s
+def rocket_art():
+    """The handoff art's rocket at 4x, without its dark nose: the reusable rocket is white to the top, which tells it
+    from Starship. Returns premultiplied pixels."""
+    art = Image.open(HERE / "art/originals/rocket_idle.png").convert("RGBA")
+    art = art.crop(art.getchannel("A").point(lambda a: 255 if a > 200 else 0).getbbox())
+    pixels = np.asarray(art).astype(float)
+    nose = round(art.height * .33)
+    top = pixels[:nose, :, :3]
+    grey = top.max(-1) - top.min(-1) < 26
+    value = top.mean(-1)
+    lighter = np.where(value > 34, np.clip(118 + value * 1.15, 0, 246), value)
+    top[grey] = lighter[grey][:, None]
+    pixels[..., 3] = np.where(pixels[..., 3] > 128, 255, 0)
+    height = ROCKET_TALL * 4
+    width = round(art.width * height / art.height * 1.12)
+    small = Image.fromarray(pixels.astype(np.uint8)).convert("RGBa").resize((width, height), Image.LANCZOS)
+    return np.asarray(small).astype(float)
 
 
-def flame(frame, plume):
-    """Engine flame, and for launch and landing an exhaust cloud, below a rocket whose foot is at (0, 0)."""
-    rng = random.Random(frame * 7 + plume)
-    top, w, h = -8, 88, 62
-    yy, xx = np.mgrid[0:h * 4, 0:w * 4] / 4 + .125
-    xx, yy = xx - w / 2, yy + top
-    out = np.zeros((h * 4, w * 4, 4))
+def rocket_sprite(legs):
+    """The rocket upright, foot at (0, 0). With its landing legs out it stands on them."""
+    body = rocket_art()
+    h, w = body.shape[:2]
+    wide = 120
+    canvas = Image.new("RGBA", (wide, h + 8))
+    draw = ImageDraw.Draw(canvas)
+    middle = wide // 2
+    if legs:
+        for side in (-1, 1):
+            for reach, foot, top in ((31, 0, 46), (17, 6, 40)):  # The two at the back, then the two in front.
+                knee, end = (middle + side * 11, h - top), (middle + side * reach, h - 5 + foot)
+                draw.line([knee, end], fill=(20, 22, 28, 255), width=8)
+                draw.line([knee, end], fill=(96, 104, 118, 255), width=3)
+                draw.line([(middle + side * 9, h - 16), ((knee[0] + end[0]) / 2, (knee[1] + end[1]) / 2)], fill=(20, 22, 28, 255), width=4)
+                draw.rectangle([end[0] - 6, end[1] - 2, end[0] + 6, end[1] + 2], fill=(20, 22, 28, 255))
+    out = np.asarray(canvas.convert("RGBa")).astype(float)
+    x = (wide - w) // 2
+    lift = 8 if legs else 0
+    part = out[:h - lift, x:x + w]
+    part[:] = body[lift and 0:h - lift] + part * (1 - body[:h - lift, :, 3:] / 255)
+    return out, -wide // 2, -h, False
 
-    def over(rgb, alpha):
-        out[..., :3] = np.asarray(rgb) * alpha[..., None] + out[..., :3] * (1 - alpha[..., None])
-        out[..., 3] = 255 * alpha + out[..., 3] * (1 - alpha)
-    if plume:
-        for _ in range(34):
-            spread = rng.random()
-            x, y = rng.uniform(-1, 1) * (8 + 28 * spread), rng.uniform(2, 14) + 14 * spread * rng.random()
-            r = rng.uniform(4, 8) * (.8 + .4 * spread)
-            shade = rng.randint(196, 244)
-            over((shade, shade, shade + 4), .75 * np.clip(1.5 * (1 - np.hypot(xx - x, (yy - y) * 1.5) / r), 0, 1))
-    length = 26 + 5 * frame
-    for colour, wide, long in ((ORANGE, 4.6, 1.0), ((255, 190, 50), 3.2, .8), ((255, 248, 214), 1.8, .55)):
-        t = np.clip((yy + 1) / (length * long), 0, 1)
-        edge = wide * np.sqrt(np.clip(1 - t, 0, 1)) * (.62 + .5 * np.sin(np.pi * np.clip(t * 1.4, 0, 1)))
-        over(colour, np.where((yy > -1) & (t < 1), np.clip((edge - np.abs(xx)) * 1.6, 0, 1), 0) * (1 - .5 * t))
-    return out, -w // 2 * 4, top * 4
+
+def flame(frame, room=None):
+    """Engine flame in the handoff art's style, below a rocket whose foot is at (0, 0). room: pixels to the ground."""
+    art = Image.open(HERE / "art/originals/rocket_powered.png").convert("RGBA")
+    unit = art.width / 1000
+    art = art.crop([round(v * unit) for v in (400, 712, 600, 990)])
+    pixels = np.asarray(art).astype(float)
+    warm = (pixels[..., 0] > 150) & (pixels[..., 0] - pixels[..., 2] > 30) | (pixels[..., :3].min(-1) > 225)
+    pixels[..., 3] = np.where(warm & (pixels[..., 3] > 100), 255, 0)
+    size = 56 + 4 * (frame % 2), (92, 112, 102)[frame]
+    small = np.asarray(Image.fromarray(pixels.astype(np.uint8)).convert("RGBa").resize(size, Image.LANCZOS)).astype(float)
+    if frame == 2:
+        small = small[:, ::-1]
+    if room is not None:
+        small = small[:max(4, room * 4 + 10)]
+    return small, -size[0] // 2, -8, False
+
+
+def cloud(frame, age, front):
+    """Exhaust on the ground round the foot of a launch or landing, in hard-edged puffs. age: 0 just lit, 1 blown away.
+    front: only the low puffs nearest the viewer, which cover the rocket's foot."""
+    rng = random.Random(7 + (1 if front else 0))
+    w, h = 336, 176
+    image = np.zeros((h, w, 4))
+    yy, xx = np.mgrid[0:h, 0:w].astype(float)
+    cx, cy = w / 2, 96
+    puffs = []
+    for _ in range(9 if front else 34):
+        a = rng.uniform(.15, .85) * np.pi if front else rng.uniform(-1, 1) * np.pi
+        d = rng.uniform(.35, 1.0) * (.55 + .6 * age)
+        r = rng.uniform(13, 25) * (.8 if front else 1) * (1.05 - .45 * age)
+        drift = (frame - 1) * 2.4 * rng.choice((-1, 1))
+        puffs.append((cx + np.cos(a) * d * 116 + drift, cy + np.sin(a) * d * 44 - rng.uniform(0, 26) * (.5 + age) + (8 if front else 0), r))
+    if not front and age < .75:  # Fire where the exhaust meets the mount.
+        for colour, wide in (((236, 96, 22), 54), ((255, 176, 40), 40), ((255, 240, 180), 24)):
+            wide *= 1.1 - age * .8 + .06 * frame
+            image[((xx - cx) / wide) ** 2 + ((yy - cy) / (wide * .42)) ** 2 < 1] = (*colour, 255)
+    for x, y, r in sorted(puffs, key=lambda puff: puff[1]):
+        spot = ((xx - x) / r) ** 2 + ((yy - y) / (r * .8)) ** 2
+        lit = ((xx - x) * .5 + (yy - y)) / r
+        value = np.select([lit < -.55, lit < .1, lit < .6], [250, 230, 204], 172)
+        image[spot < 1] = np.dstack([value, value, value + 4, np.full(value.shape, 255)])[spot < 1]
+        image[(spot >= .9) & (spot < 1) & (lit > .35)] = (146, 146, 154, 255)
+    # Thinning out: a dither pattern, as the base graphics do for smoke.
+    order = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])
+    grid = np.tile(order.repeat(2, 0).repeat(2, 1), (h // 8 + 1, w // 8 + 1))[:h, :w] / 16
+    image[grid < (age - .35) * 1.25] = 0
+    return image, -w // 2, -96, True
 
 
 def stack(lower, upper):
@@ -484,45 +636,78 @@ def stack(lower, upper):
     return out, x0, y0, False
 
 
+# The game draws a helicopter's rotor this much higher than its body, in pixels at normal zoom.
+ROTOR_LIFT = 5
+CLOUD_STEPS = 24  # The exhaust cloud stays on the ground while the rocket is up to twice this many pixels above it.
+
+
+# Where rockets are drawn while they launch and land: on a launch mount; on the service pad, where they land at (69, 19);
+# and, when they launch from the hangar, at (72, 18), also on the service pad. Pixels to the right and up at normal zoom.
+PLACES = {"mount": (0, MOUNT_HEIGHT), "service": (0, 0), "hangar": (8, 2)}
+
+
+def moved(sprite, up, right=0):
+    pixels, x, y, solid = sprite
+    return pixels, x + right * 4, y - up * 4, solid
+
+
 def rocket():
     sheet, text = Sheet("rocket"), []
-    standing = rocket_model().render()
+    standing = moved(rocket_sprite(True), MOUNT_HEIGHT)
     text.append(sheet_entry(sheet, "rocket_standing", [standing] * 8))
     # Lying on a transporter: between the pad and the hangar, and in lists and windows.
+    upright = np.clip(rocket_art(), 0, 255).astype(np.uint8)
     lying = []
     for dx, dy in ((-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1)):
         along = np.array([dx, dy, 0]) / np.hypot(dx, dy)
         side = np.array([-along[1], along[0], 0])
         s = Scene()
-
-        def lay(p, direction=False):
-            if direction:
-                return side * p[0] + np.array([0, 0, 1.0]) * p[1] + along * p[2]
-            return along * (p[2] / 59.5 * 20 - 10) + side * p[0] + np.array([0, 0, 6.6 + p[1] * 2.45])
         for a in (-7, -2.5, 2, 6):
             for b in (-1.5, 1.5):
                 c = along * a + side * b
-                s.line(c - along * .8 + (0, 0, .9), c + along * .8 + (0, 0, .9), .8, DARK)
-        s.line(along * -9 + (0, 0, 2.2), along * 8 + (0, 0, 2.2), 1.6, YELLOW)
+                s.line(c - along * .8 + (0, 0, .9), c + along * .8 + (0, 0, .9), .9, (30, 32, 38))
+        s.line(along * -9 + (0, 0, 2.4), along * 8 + (0, 0, 2.4), 1.5, YELLOW)
         for a in (-6, 4):
-            s.line(along * a + side * -1.6 + (0, 0, 3), along * a + side * 1.6 + (0, 0, 3), .9, STEEL)
-        s.faces += rocket_model(lay, legs=False).faces
-        lying.append(s.render())
+            s.line(along * a + side * -1.8 + (0, 0, 3.4), along * a + side * 1.8 + (0, 0, 3.4), 1, STEEL)
+        carrier = s.render(detailed=True)
+        across, down = (along[1] - along[0]) * 2, along[0] + along[1]
+        length = 21 * np.hypot(across, down) * 4
+        image = Image.fromarray(upright, "RGBa").resize((round(upright.shape[1] * .95), max(8, round(length))), Image.LANCZOS)
+        image = image.convert("RGBA").rotate(-np.degrees(np.arctan2(across, -down)), Image.BICUBIC, expand=True)
+        body = np.asarray(image.convert("RGBa")).astype(float)
+        sprite = stack(carrier, (body, -(body.shape[1] // 2), -(body.shape[0] // 2) - 6 * 4, False))
+        if dx == 0:  # In and out of the hangar: further out, so that it does not stick out of the back.
+            sprite = sprite[0], sprite[1] + 6 * 8, sprite[2] + 6 * 4, False
+        lying.append(sprite)
     text.append(sheet_entry(sheet, "rocket_lying", lying))
-    # In the air the rocket is drawn as the helicopter's rotor, which the game draws 5 pixels higher.
-    folded, landing = rocket_model(legs=False).render(), rocket_model().render()
-    frames = [None]
-    for frame in range(3):
-        pixels, x, y, _ = stack(flame(frame, False), folded)
-        frames.append((pixels, x, y + 20, False))
-    text.append(sheet_entry(sheet, "rocket_flying", frames))
-    frames = [None]
-    for frame in range(3):
-        pixels, x, y, _ = stack(flame(frame, True), landing)
-        frames.append((pixels, x, y + 20, False))
-    text.append(sheet_entry(sheet, "rocket_launching", frames))
+    # In the air the rocket is the helicopter's rotor, in layers: the exhaust cloud, which stays on the ground, the flame,
+    # which ends there, the rocket, and the nearest puffs of the cloud.
+    up = MOUNT_HEIGHT - ROTOR_LIFT
+    text.append(sheet_entry(sheet, "rocket_folded", [None] + [moved(rocket_sprite(False), up)] * 3))
+    text.append(sheet_entry(sheet, "rocket_flame", [None] + [moved(flame(frame), up) for frame in range(3)]))
     text.append(sheet_entry(sheet, "rocket_hidden", [None] * 8))
     text.append(sheet_entry(sheet, "rocket_no_flame", [None] * 4))
+    clouds = {(step, front): [cloud(f, step / (CLOUD_STEPS - 1), front) for f in range(3)]
+              for step in range(CLOUD_STEPS) for front in (False, True)}
+    for place, (right, height) in PLACES.items():
+        up = height - ROTOR_LIFT
+        text.append(sheet_entry(sheet, f"rocket_{place}_body", [None] + [moved(rocket_sprite(True), up, right)] * 3))
+        text.append(sheet_entry(sheet, f"rocket_{place}_flame", [None] + [moved(flame(frame), up, right) for frame in range(3)]))
+        rows = {"back": [], "front": [], "burn": []}
+        for step in range(CLOUD_STEPS):
+            for front, name in ((False, "back"), (True, "front")):
+                text.append(sheet_entry(sheet, f"rocket_{place}_{name}_{step}",
+                                        [None] + [moved(sprite, up - step * 2, right) for sprite in clouds[step, front]]))
+                rows[name].append(f"    {step}: rocket_{place}_{name}_{step};")
+            if step < 14:
+                text.append(sheet_entry(sheet, f"rocket_{place}_burn_{step}", [None] + [moved(flame(f, step * 2), up, right) for f in range(3)]))
+                rows["burn"].append(f"    {step}: rocket_{place}_burn_{step};")
+        # Height above the ground (the high byte of variable 0x44, 1 on the ground) in steps of two pixels.
+        for name, other in (("back", "rocket_no_flame"), ("front", "rocket_no_flame"), ("burn", f"rocket_{place}_flame")):
+            lines = "\n".join(rows[name])
+            text.append(f"switch (FEAT_AIRCRAFT, SELF, rocket_{place}_{name}, (var[0x44, 8, 0xFF] - 1) / 2) {{\n{lines}\n    {other};\n}}")
+        text.append(f"switch (FEAT_AIRCRAFT, SELF, rocket_{place}_layers, getbits(extra_callback_info1, 8, 8)) {{\n"
+                    f"    0: rocket_{place}_back;\n    1: rocket_{place}_burn;\n    2: rocket_{place}_body;\n    rocket_{place}_front;\n}}")
     finish_block("rocket", sheet, text)
 
 
