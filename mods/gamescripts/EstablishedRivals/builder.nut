@@ -664,7 +664,9 @@ class Builder {
             local type = Builder.FutureAirport(5, 4, 0);
             local engine = Builder.Best(GSVehicle.VT_AIR, function(e) { return Builder.IsNamed(e, ["Starship"]) ? 1 : 0; });
             if (type == null || engine == null) {
-                type = Builder.FutureAirport(6, 6, 0);
+                /* The spaceport is 5x4 with two pads; before version 3 of the NewGRF it was 6x6 without. */
+                type = Builder.FutureAirport(5, 4, 2);
+                if (type == null) type = Builder.FutureAirport(6, 6, 0);
                 engine = Builder.Best(GSVehicle.VT_AIR, function(e) { return Builder.IsNamed(e, ["Reusable Rocket"]) ? 1 : 0; });
             }
             return type == null || engine == null ? null : {airports = [type], engine = engine, cargo = this.pax, nearest = 100, farthest = 400, smallest = 1500, fleet = 1};
