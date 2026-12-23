@@ -1,6 +1,6 @@
 ##grflangid 0x01
 STR_GRF_NAME      :Future Logistics
-STR_GRF_DESC      :New technology for the Future Logistics game: drones first; hyperloop, rockets, data centres and more to follow. Values and graphics are placeholders.
+STR_GRF_DESC      :Transport technology from 2020 onwards: cargo drones and server farms (2020), reusable rockets (2025) and hyperloop (2030). Works in the standard game.
 STR_FAMILY_DRONE  :Drones
 STR_CARGO_DRONE   :Cargo Drone
 STR_DRONE_PORT    :Drone Port
@@ -17,4 +17,12 @@ STR_HYPERLOOP_MAIL_CAPSULE      :Hyperloop Mail Capsule
 STR_FAMILY_ROCKET               :Rockets
 STR_ROCKET                      :Reusable Rocket
 STR_SPACEPORT                   :Spaceport
-STR_DATA_CENTRE                 :Data Centre
+STR_DATA_CENTRE                 :Server Farm
+STR_DATA_CENTRE_FUND            :{BLACK}Earns money for the company that founds it, whoever delivers to it. Needs the Established Rivals game script.
+STR_DATA_CENTRE_NOT_YET         :{WHITE}... server farms can be built from 2020
+STR_DATA_CENTRE_NEAR_TOWN       :{WHITE}... must be within 25 tiles of the centre of a town
+STR_DATA_CENTRE_ONE_PER_TOWN    :{WHITE}... this town already has a server farm
+STR_PARAM_ARRIVAL        :Arrival of new technology
+STR_PARAM_ARRIVAL_DESC   :Choose whether drones, rockets and hyperloop arrive over the years or all in 2020
+STR_PARAM_ARRIVAL_STAGED :One after another from 2020
+STR_PARAM_ARRIVAL_ALL    :Everything in 2020

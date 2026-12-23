@@ -1,8 +1,8 @@
 # Art sources
 
 Concept art and requirements from the Corporate Infrastructure handoff (Gareth, 24 October 2026),
-kept as delivered. None of it is used in the NewGRF yet; see the NewGRF README, "Art", for what
-it needs before use.
+kept as delivered. The cargo drone and data centre are used in this NewGRF, and the rocket and empty
+spaceport in Starship; see the NewGRF README, "Art".
 
 | File | Shows |
 |---|---|

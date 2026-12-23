@@ -1,6 +1,10 @@
 ##grflangid 0x01
 STR_GRF_NAME            :Future Logistics: Starship
-STR_GRF_DESC            :A fully reusable passenger and cargo rocket and its launch site, for the Future Logistics rocket age. Works on its own or with the Future Logistics NewGRF. Placeholder values; see the package README.
+STR_GRF_DESC            :A fully reusable passenger and cargo rocket and its launch site, for the Future Logistics rocket age. Works on its own or with the Future Logistics NewGRF. Arrives in 2035, or in 2020 if you choose.
 STR_FAMILY_ROCKET       :Rockets
 STR_STARSHIP            :Starship
 STR_STARSHIP_LAUNCH_SITE:Starship Launch Site
+STR_PARAM_ARRIVAL        :Arrival of new technology
+STR_PARAM_ARRIVAL_DESC   :Choose when Starship and its launch site arrive
+STR_PARAM_ARRIVAL_STAGED :In its own time (2035)
+STR_PARAM_ARRIVAL_ALL    :In 2020
