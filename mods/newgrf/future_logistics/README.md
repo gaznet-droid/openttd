@@ -10,7 +10,7 @@ so day-zero rivals and CorporateAI find and adopt it with no code naming it.
 |---|---|---|
 | Drones (`fl_family/drone`) | Tech family, airport pair mechanic, mail market, town tier and up | Working |
 | Cargo Drone (`fl_id/cargo_drone`) | Helicopter-type aircraft for mail and express cargo, from 2020 | Working; own graphics, from the handoff art |
-| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2020 | Working; own graphics, three pads (it moves like a helistation) |
+| Drone Port (`fl_id/drone_port`) | Airport for drones, from 2020 | Working; own graphics, 4×2: a distribution tower and four pads, three of which can load at once (it moves like a helistation) |
 | Hyperloop (`fl_family/hyperloop`) | Tech family on its own track type, rail line mechanic, passengers and mail, city tier and up | Working |
 | Hyperloop Tube (`HYPL`, `fl_id/hyperloop_track`) | Track type, from 2030, no level crossings, compatible with nothing else | Working; own graphics: a guideway in a glass tube, with its own depots. Stations, bridges and tunnel mouths are the base game's |
 | Propulsion Pod, Passenger and Mail Capsules | The pod pulls capsules, as a locomotive pulls wagons | Working; own graphics (`tools/make_vehicles.py`) |
@@ -74,12 +74,13 @@ vehicles) and `tools/make_buildings.py` (everything else). The second also rewri
   base one on.
 - Airports that only take helicopters (heliports, helistations, drone ports) serve routes of
   12 to 64 tiles in the planners; other airports serve 48 to 256.
-- OpenTTD airports have at most three helipads, so the four-pad drone port art needs an engine
-  change before all four pads can work.
-
+- OpenTTD airports have at most three helipads, so only three drones load at a drone port at once. The fourth pad,
+  outside the tower's door, is the one drones cross when they come out of the workshop. All four could work only with
+  an engine change.
 - Only drones and rockets are meant to use the drone port and spaceport. The game lets small aeroplanes land at the
   spaceport, where they would drive through its buildings.
 - Version 3 changed the spaceport's size and base airport, so games saved with version 2 need the version 2 file.
+  Version 4 only changes how the drone port and spaceport look, and opens version 3 games.
 
 ## Art
 

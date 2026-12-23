@@ -15,7 +15,7 @@ grf {
     grfid: "FL\01\01";
     name: string(STR_GRF_NAME);
     desc: string(STR_GRF_DESC);
-    version: 3;
+    version: 4;
     min_compatible_version: 3;
     param {
         arrival {
@@ -197,185 +197,195 @@ alternative_sprites(drone_port_0_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "g
     [0, 0, 264, 132, -132, 0]
 }
 spriteset(drone_port_0_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [67, 0, 46, 39, -23, -15]
+    [67, 0, 63, 117, -33, -2]
 }
 alternative_sprites(drone_port_0_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [134, 0, 92, 78, -46, -30]
+    [134, 0, 126, 234, -66, -4]
 }
 alternative_sprites(drone_port_0_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [268, 0, 184, 156, -92, -60]
+    [268, 0, 252, 468, -132, -8]
 }
 spritelayout drone_port_0_0_layout {
     ground { sprite: drone_port_0_0_ground(0); }
-    building { sprite: drone_port_0_0_building(0); xoffset: 2; yoffset: 1; xextent: 13; yextent: 12; zextent: 16; }
+    building { sprite: drone_port_0_0_building(0); xoffset: 0; yoffset: 1; xextent: 16; yextent: 15; zoffset: 85; zextent: 1; }
 }
 item(FEAT_AIRPORTTILES, drone_port_0_0, 0) {
     property { substitute: 0; }
     graphics { default: drone_port_0_0_layout; }
 }
 spriteset(drone_port_1_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [114, 0, 66, 33, -33, 0]
+    [131, 0, 66, 33, -33, 0]
 }
 alternative_sprites(drone_port_1_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [228, 0, 132, 66, -66, 0]
+    [262, 0, 132, 66, -66, 0]
 }
 alternative_sprites(drone_port_1_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [456, 0, 264, 132, -132, 0]
+    [524, 0, 264, 132, -132, 0]
 }
 spriteset(drone_port_1_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [181, 0, 48, 45, -27, -20]
+    [198, 0, 62, 133, -31, -17]
 }
 alternative_sprites(drone_port_1_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [362, 0, 96, 90, -54, -40]
+    [396, 0, 124, 266, -62, -34]
 }
 alternative_sprites(drone_port_1_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [724, 0, 192, 180, -108, -80]
+    [792, 0, 248, 532, -124, -68]
 }
 spritelayout drone_port_1_0_layout {
     ground { sprite: drone_port_1_0_ground(0); }
-    building { sprite: drone_port_1_0_building(0); xoffset: 1; yoffset: 2; xextent: 14; yextent: 12; zextent: 35; }
+    building { sprite: drone_port_1_0_building(0); xoffset: 0; yoffset: 1; xextent: 16; yextent: 15; zoffset: 85; zextent: 1; }
 }
 item(FEAT_AIRPORTTILES, drone_port_1_0, 1) {
     property { substitute: 0; }
     graphics { default: drone_port_1_0_layout; }
 }
 spriteset(drone_port_2_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [230, 0, 66, 33, -33, 0]
+    [261, 0, 66, 33, -33, 0]
 }
 alternative_sprites(drone_port_2_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [460, 0, 132, 66, -66, 0]
+    [522, 0, 132, 66, -66, 0]
 }
 alternative_sprites(drone_port_2_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [920, 0, 264, 132, -132, 0]
+    [1044, 0, 264, 132, -132, 0]
+}
+spriteset(drone_port_2_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
+    [328, 0, 3, 12, -2, -9]
+}
+alternative_sprites(drone_port_2_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
+    [656, 0, 6, 24, -4, -18]
+}
+alternative_sprites(drone_port_2_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
+    [1312, 0, 12, 48, -8, -36]
 }
 spritelayout drone_port_2_0_layout {
     ground { sprite: drone_port_2_0_ground(0); }
+    building { sprite: drone_port_2_0_building(0); xoffset: 15; yoffset: 0; xextent: 1; yextent: 2; zextent: 11; }
 }
 item(FEAT_AIRPORTTILES, drone_port_2_0, 2) {
     property { substitute: 0; }
     graphics { default: drone_port_2_0_layout; }
 }
 spriteset(drone_port_3_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [297, 0, 65, 33, -32, 0]
+    [332, 0, 65, 33, -32, 0]
 }
 alternative_sprites(drone_port_3_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [594, 0, 130, 66, -64, 0]
+    [664, 0, 130, 66, -64, 0]
 }
 alternative_sprites(drone_port_3_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1188, 0, 260, 132, -128, 0]
+    [1328, 0, 260, 132, -128, 0]
 }
 spriteset(drone_port_3_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [363, 0, 34, 19, -2, -1]
+    [398, 0, 35, 43, -31, -10]
 }
 alternative_sprites(drone_port_3_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [726, 0, 68, 38, -4, -2]
+    [796, 0, 70, 86, -62, -20]
 }
 alternative_sprites(drone_port_3_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1452, 0, 136, 76, -8, -4]
+    [1592, 0, 140, 172, -124, -40]
 }
 spritelayout drone_port_3_0_layout {
     ground { sprite: drone_port_3_0_ground(0); }
-    building { sprite: drone_port_3_0_building(0); xoffset: 14; yoffset: 0; xextent: 2; yextent: 16; zextent: 11; }
+    building { sprite: drone_port_3_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 11; }
 }
 item(FEAT_AIRPORTTILES, drone_port_3_0, 3) {
     property { substitute: 0; }
     graphics { default: drone_port_3_0_layout; }
 }
 spriteset(drone_port_0_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [398, 0, 65, 33, -33, 0]
+    [434, 0, 65, 33, -33, 0]
 }
 alternative_sprites(drone_port_0_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [796, 0, 130, 66, -66, 0]
+    [868, 0, 130, 66, -66, 0]
 }
 alternative_sprites(drone_port_0_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1592, 0, 260, 132, -132, 0]
+    [1736, 0, 260, 132, -132, 0]
 }
 spriteset(drone_port_0_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [464, 0, 37, 22, -31, -2]
+    [0, 134, 59, 52, -33, -1]
 }
 alternative_sprites(drone_port_0_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [928, 0, 74, 44, -62, -4]
+    [0, 268, 118, 104, -66, -2]
 }
 alternative_sprites(drone_port_0_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1856, 0, 148, 88, -124, -8]
+    [0, 536, 236, 208, -132, -4]
 }
 spritelayout drone_port_0_1_layout {
     ground { sprite: drone_port_0_1_ground(0); }
-    building { sprite: drone_port_0_1_building(0); xoffset: 0; yoffset: 12; xextent: 16; yextent: 4; zextent: 5; }
+    building { sprite: drone_port_0_1_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zoffset: 20; zextent: 1; }
 }
 item(FEAT_AIRPORTTILES, drone_port_0_1, 4) {
     property { substitute: 0; }
     graphics { default: drone_port_0_1_layout; }
 }
 spriteset(drone_port_1_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [0, 46, 65, 33, -33, 0]
+    [60, 134, 65, 33, -33, 0]
 }
 alternative_sprites(drone_port_1_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [0, 92, 130, 66, -66, 0]
+    [120, 268, 130, 66, -66, 0]
 }
 alternative_sprites(drone_port_1_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [0, 184, 260, 132, -132, 0]
+    [240, 536, 260, 132, -132, 0]
 }
 spriteset(drone_port_1_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [66, 46, 32, 21, -24, -2]
+    [126, 134, 62, 49, -31, -1]
 }
 alternative_sprites(drone_port_1_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [132, 92, 64, 42, -48, -4]
+    [252, 268, 124, 98, -62, -2]
 }
 alternative_sprites(drone_port_1_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [264, 184, 128, 84, -96, -8]
+    [504, 536, 248, 196, -124, -4]
 }
 spritelayout drone_port_1_1_layout {
     ground { sprite: drone_port_1_1_ground(0); }
-    building { sprite: drone_port_1_1_building(0); xoffset: 0; yoffset: 12; xextent: 16; yextent: 4; zextent: 5; }
+    building { sprite: drone_port_1_1_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zoffset: 20; zextent: 1; }
 }
 item(FEAT_AIRPORTTILES, drone_port_1_1, 5) {
     property { substitute: 0; }
     graphics { default: drone_port_1_1_layout; }
 }
 spriteset(drone_port_2_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [99, 46, 65, 33, -33, 0]
+    [189, 134, 65, 33, -33, 0]
 }
 alternative_sprites(drone_port_2_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [198, 92, 130, 66, -66, 0]
+    [378, 268, 130, 66, -66, 0]
 }
 alternative_sprites(drone_port_2_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [396, 184, 260, 132, -132, 0]
+    [756, 536, 260, 132, -132, 0]
 }
 spriteset(drone_port_2_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [165, 46, 33, 26, -32, -8]
+    [255, 134, 23, 15, -22, -2]
 }
 alternative_sprites(drone_port_2_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [330, 92, 66, 52, -64, -16]
+    [510, 268, 46, 30, -44, -4]
 }
 alternative_sprites(drone_port_2_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [660, 184, 132, 104, -128, -32]
+    [1020, 536, 92, 60, -88, -8]
 }
 spritelayout drone_port_2_1_layout {
     ground { sprite: drone_port_2_1_ground(0); }
-    building { sprite: drone_port_2_1_building(0); xoffset: 0; yoffset: 14; xextent: 16; yextent: 2; zextent: 11; }
+    building { sprite: drone_port_2_1_building(0); xoffset: 1; yoffset: 15; xextent: 12; yextent: 1; zextent: 3; }
 }
 item(FEAT_AIRPORTTILES, drone_port_2_1, 6) {
     property { substitute: 0; }
     graphics { default: drone_port_2_1_layout; }
 }
 spriteset(drone_port_3_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [199, 46, 64, 33, -32, -1]
+    [279, 134, 64, 33, -32, -1]
 }
 alternative_sprites(drone_port_3_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [398, 92, 128, 66, -64, -2]
+    [558, 268, 128, 66, -64, -2]
 }
 alternative_sprites(drone_port_3_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [796, 184, 256, 132, -128, -4]
+    [1116, 536, 256, 132, -128, -4]
 }
 spriteset(drone_port_3_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [264, 46, 63, 27, -32, 4]
+    [344, 134, 63, 28, -32, 4]
 }
 alternative_sprites(drone_port_3_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [528, 92, 126, 54, -64, 8]
+    [688, 268, 126, 56, -64, 8]
 }
 alternative_sprites(drone_port_3_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1056, 184, 252, 108, -128, 16]
+    [1376, 536, 252, 112, -128, 16]
 }
 spritelayout drone_port_3_1_layout {
     ground { sprite: drone_port_3_1_ground(0); }
@@ -386,13 +396,13 @@ item(FEAT_AIRPORTTILES, drone_port_3_1, 7) {
     graphics { default: drone_port_3_1_layout; }
 }
 spriteset(drone_port_preview, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/drone_port_1x.png") {
-    [328, 46, 96, 54, 0, 0]
+    [408, 134, 96, 91, 0, 0]
 }
 alternative_sprites(drone_port_preview, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/drone_port_2x.png") {
-    [656, 92, 192, 108, 0, 0]
+    [816, 268, 192, 182, 0, 0]
 }
 alternative_sprites(drone_port_preview, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/drone_port_4x.png") {
-    [1312, 184, 384, 216, 0, 0]
+    [1632, 536, 384, 364, 0, 0]
 }
 tilelayout drone_port_tiles {
     rotation: DIRECTION_NORTH;
@@ -1134,17 +1144,17 @@ alternative_sprites(spaceport_0_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gf
     [0, 0, 264, 132, -132, 0]
 }
 spriteset(spaceport_0_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [67, 0, 64, 52, -32, -25]
+    [67, 0, 64, 73, -32, -41]
 }
 alternative_sprites(spaceport_0_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [134, 0, 128, 104, -64, -50]
+    [134, 0, 128, 146, -64, -82]
 }
 alternative_sprites(spaceport_0_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [268, 0, 256, 208, -128, -100]
+    [268, 0, 256, 292, -128, -164]
 }
 spritelayout spaceport_0_0_layout {
     ground { sprite: spaceport_0_0_ground(0); }
-    building { sprite: spaceport_0_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 32; }
+    building { sprite: spaceport_0_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 61; }
 }
 item(FEAT_AIRPORTTILES, spaceport_0_0, 8) {
     property { substitute: 0; }
@@ -1160,211 +1170,221 @@ alternative_sprites(spaceport_1_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gf
     [528, 0, 264, 132, -132, 0]
 }
 spriteset(spaceport_1_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [199, 0, 41, 44, -30, -25]
+    [199, 0, 62, 120, -30, -91]
 }
 alternative_sprites(spaceport_1_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [398, 0, 82, 88, -60, -50]
+    [398, 0, 124, 240, -60, -182]
 }
 alternative_sprites(spaceport_1_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [796, 0, 164, 176, -120, -100]
+    [796, 0, 248, 480, -120, -364]
 }
 spritelayout spaceport_1_0_layout {
     ground { sprite: spaceport_1_0_ground(0); }
-    building { sprite: spaceport_1_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 8; zextent: 32; }
+    building { sprite: spaceport_1_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 94; }
 }
 item(FEAT_AIRPORTTILES, spaceport_1_0, 9) {
     property { substitute: 0; }
     graphics { default: spaceport_1_0_layout; }
 }
 spriteset(spaceport_2_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [241, 0, 66, 33, -33, 0]
+    [262, 0, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_2_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [482, 0, 132, 66, -66, 0]
+    [524, 0, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_2_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [964, 0, 264, 132, -132, 0]
+    [1048, 0, 264, 132, -132, 0]
 }
 spriteset(spaceport_2_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [308, 0, 39, 80, -32, -61]
+    [329, 0, 57, 103, -31, -82]
 }
 alternative_sprites(spaceport_2_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [616, 0, 78, 160, -64, -122]
+    [658, 0, 114, 206, -62, -164]
 }
 alternative_sprites(spaceport_2_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1232, 0, 156, 320, -128, -244]
+    [1316, 0, 228, 412, -124, -328]
 }
 spritelayout spaceport_2_0_layout {
     ground { sprite: spaceport_2_0_ground(0); }
-    building { sprite: spaceport_2_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 6; zextent: 80; }
+    building { sprite: spaceport_2_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 13; zextent: 100; }
 }
 item(FEAT_AIRPORTTILES, spaceport_2_0, 10) {
     property { substitute: 0; }
     graphics { default: spaceport_2_0_layout; }
 }
 spriteset(spaceport_3_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [348, 0, 66, 33, -33, 0]
+    [387, 0, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_3_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [696, 0, 132, 66, -66, 0]
+    [774, 0, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_3_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1392, 0, 264, 132, -132, 0]
+    [1548, 0, 264, 132, -132, 0]
 }
 spriteset(spaceport_3_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [415, 0, 35, 91, -26, -77]
+    [454, 0, 42, 106, -31, -85]
 }
 alternative_sprites(spaceport_3_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [830, 0, 70, 182, -52, -154]
+    [908, 0, 84, 212, -62, -170]
 }
 alternative_sprites(spaceport_3_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1660, 0, 140, 364, -104, -308]
+    [1816, 0, 168, 424, -124, -340]
 }
 spritelayout spaceport_3_0_layout {
     ground { sprite: spaceport_3_0_ground(0); }
-    building { sprite: spaceport_3_0_building(0); xoffset: 0; yoffset: 0; xextent: 14; yextent: 6; zextent: 80; }
+    building { sprite: spaceport_3_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 7; zextent: 100; }
 }
 item(FEAT_AIRPORTTILES, spaceport_3_0, 11) {
     property { substitute: 0; }
     graphics { default: spaceport_3_0_layout; }
 }
 spriteset(spaceport_4_0_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [0, 92, 65, 33, -32, 0]
+    [0, 121, 65, 33, -32, 0]
 }
 alternative_sprites(spaceport_4_0_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [0, 184, 130, 66, -64, 0]
+    [0, 242, 130, 66, -64, 0]
 }
 alternative_sprites(spaceport_4_0_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [0, 368, 260, 132, -128, 0]
+    [0, 484, 260, 132, -128, 0]
 }
 spriteset(spaceport_4_0_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [66, 92, 51, 46, -28, -15]
+    [66, 121, 52, 118, -30, -86]
 }
 alternative_sprites(spaceport_4_0_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [132, 184, 102, 92, -56, -30]
+    [132, 242, 104, 236, -60, -172]
 }
 alternative_sprites(spaceport_4_0_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [264, 368, 204, 184, -112, -60]
+    [264, 484, 208, 472, -120, -344]
 }
 spritelayout spaceport_4_0_layout {
     ground { sprite: spaceport_4_0_ground(0); }
-    building { sprite: spaceport_4_0_building(0); xoffset: 1; yoffset: 0; xextent: 15; yextent: 16; zextent: 18; }
+    building { sprite: spaceport_4_0_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 88; }
 }
 item(FEAT_AIRPORTTILES, spaceport_4_0, 12) {
     property { substitute: 0; }
     graphics { default: spaceport_4_0_layout; }
 }
 spriteset(spaceport_0_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [118, 92, 66, 33, -33, 0]
+    [119, 121, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_0_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [236, 184, 132, 66, -66, 0]
+    [238, 242, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_0_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [472, 368, 264, 132, -132, 0]
+    [476, 484, 264, 132, -132, 0]
 }
 spriteset(spaceport_0_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [185, 92, 32, 19, -2, -3]
+    [186, 121, 63, 31, -33, -4]
 }
 alternative_sprites(spaceport_0_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [370, 184, 64, 38, -4, -6]
+    [372, 242, 126, 62, -66, -8]
 }
 alternative_sprites(spaceport_0_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [740, 368, 128, 76, -8, -12]
+    [744, 484, 252, 124, -132, -16]
 }
 spritelayout spaceport_0_1_layout {
     ground { sprite: spaceport_0_1_ground(0); }
-    building { sprite: spaceport_0_1_building(0); xoffset: 0; yoffset: 0; xextent: 1; yextent: 16; zextent: 4; }
+    building { sprite: spaceport_0_1_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 7; }
 }
 item(FEAT_AIRPORTTILES, spaceport_0_1, 13) {
     property { substitute: 0; }
     graphics { default: spaceport_0_1_layout; }
 }
 spriteset(spaceport_1_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [218, 92, 66, 33, -33, 0]
+    [250, 121, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_1_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [436, 184, 132, 66, -66, 0]
+    [500, 242, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_1_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [872, 368, 264, 132, -132, 0]
+    [1000, 484, 264, 132, -132, 0]
 }
 spriteset(spaceport_1_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [285, 92, 4, 12, -1, -10]
+    [317, 121, 54, 29, -31, -3]
 }
 alternative_sprites(spaceport_1_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [570, 184, 8, 24, -2, -20]
+    [634, 242, 108, 58, -62, -6]
 }
 alternative_sprites(spaceport_1_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1140, 368, 16, 48, -4, -40]
+    [1268, 484, 216, 116, -124, -12]
 }
 spritelayout spaceport_1_1_layout {
     ground { sprite: spaceport_1_1_ground(0); }
-    building { sprite: spaceport_1_1_building(0); xoffset: 8; yoffset: 0; xextent: 1; yextent: 2; zextent: 12; }
+    building { sprite: spaceport_1_1_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 14; zextent: 12; }
 }
 item(FEAT_AIRPORTTILES, spaceport_1_1, 14) {
     property { substitute: 0; }
     graphics { default: spaceport_1_1_layout; }
 }
 spriteset(spaceport_2_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [290, 92, 66, 33, -33, 0]
+    [372, 121, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_2_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [580, 184, 132, 66, -66, 0]
+    [744, 242, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_2_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1160, 368, 264, 132, -132, 0]
+    [1488, 484, 264, 132, -132, 0]
+}
+spriteset(spaceport_2_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
+    [439, 121, 34, 20, -30, -3]
+}
+alternative_sprites(spaceport_2_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
+    [878, 242, 68, 40, -60, -6]
+}
+alternative_sprites(spaceport_2_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
+    [1756, 484, 136, 80, -120, -12]
 }
 spritelayout spaceport_2_1_layout {
     ground { sprite: spaceport_2_1_ground(0); }
+    building { sprite: spaceport_2_1_building(0); xoffset: 0; yoffset: 11; xextent: 16; yextent: 3; zextent: 6; }
 }
 item(FEAT_AIRPORTTILES, spaceport_2_1, 15) {
     property { substitute: 0; }
     graphics { default: spaceport_2_1_layout; }
 }
 spriteset(spaceport_3_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [357, 92, 66, 33, -33, 0]
+    [0, 240, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_3_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [714, 184, 132, 66, -66, 0]
+    [0, 480, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_3_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1428, 368, 264, 132, -132, 0]
+    [0, 960, 264, 132, -132, 0]
 }
 spriteset(spaceport_3_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [424, 92, 4, 13, -2, -10]
+    [67, 240, 36, 22, -31, -4]
 }
 alternative_sprites(spaceport_3_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [848, 184, 8, 26, -4, -20]
+    [134, 480, 72, 44, -62, -8]
 }
 alternative_sprites(spaceport_3_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1696, 368, 16, 52, -8, -40]
+    [268, 960, 144, 88, -124, -16]
 }
 spritelayout spaceport_3_1_layout {
     ground { sprite: spaceport_3_1_ground(0); }
-    building { sprite: spaceport_3_1_building(0); xoffset: 15; yoffset: 0; xextent: 1; yextent: 2; zextent: 12; }
+    building { sprite: spaceport_3_1_building(0); xoffset: 0; yoffset: 11; xextent: 16; yextent: 3; zextent: 12; }
 }
 item(FEAT_AIRPORTTILES, spaceport_3_1, 16) {
     property { substitute: 0; }
     graphics { default: spaceport_3_1_layout; }
 }
 spriteset(spaceport_4_1_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [429, 92, 65, 33, -32, 0]
+    [104, 240, 65, 33, -32, 0]
 }
 alternative_sprites(spaceport_4_1_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [858, 184, 130, 66, -64, 0]
+    [208, 480, 130, 66, -64, 0]
 }
 alternative_sprites(spaceport_4_1_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1716, 368, 260, 132, -128, 0]
+    [416, 960, 260, 132, -128, 0]
 }
 spriteset(spaceport_4_1_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [0, 139, 35, 42, -32, -11]
+    [170, 240, 58, 30, -32, 1]
 }
 alternative_sprites(spaceport_4_1_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [0, 278, 70, 84, -64, -22]
+    [340, 480, 116, 60, -64, 2]
 }
 alternative_sprites(spaceport_4_1_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [0, 556, 140, 168, -128, -44]
+    [680, 960, 232, 120, -128, 4]
 }
 spritelayout spaceport_4_1_layout {
     ground { sprite: spaceport_4_1_ground(0); }
@@ -1375,273 +1395,273 @@ item(FEAT_AIRPORTTILES, spaceport_4_1, 17) {
     graphics { default: spaceport_4_1_layout; }
 }
 spriteset(spaceport_0_2_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [36, 139, 66, 33, -33, 0]
+    [229, 240, 66, 33, -33, 0]
 }
 alternative_sprites(spaceport_0_2_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [72, 278, 132, 66, -66, 0]
+    [458, 480, 132, 66, -66, 0]
 }
 alternative_sprites(spaceport_0_2_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [144, 556, 264, 132, -132, 0]
+    [916, 960, 264, 132, -132, 0]
 }
 spriteset(spaceport_0_2_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [103, 139, 41, 31, -19, -3]
+    [296, 240, 43, 32, -21, -5]
 }
 alternative_sprites(spaceport_0_2_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [206, 278, 82, 62, -38, -6]
+    [592, 480, 86, 64, -42, -10]
 }
 alternative_sprites(spaceport_0_2_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [412, 556, 164, 124, -76, -12]
+    [1184, 960, 172, 128, -84, -20]
 }
 spritelayout spaceport_0_2_layout {
     ground { sprite: spaceport_0_2_ground(0); }
-    building { sprite: spaceport_0_2_building(0); xoffset: 0; yoffset: 3; xextent: 16; yextent: 13; zextent: 11; }
+    building { sprite: spaceport_0_2_building(0); xoffset: 0; yoffset: 3; xextent: 16; yextent: 13; zextent: 16; }
 }
 item(FEAT_AIRPORTTILES, spaceport_0_2, 18) {
     property { substitute: 0; }
     graphics { default: spaceport_0_2_layout; }
 }
 spriteset(spaceport_1_2_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [145, 139, 66, 34, -33, -1]
+    [340, 240, 66, 34, -33, -1]
 }
 alternative_sprites(spaceport_1_2_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [290, 278, 132, 68, -66, -2]
+    [680, 480, 132, 68, -66, -2]
 }
 alternative_sprites(spaceport_1_2_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [580, 556, 264, 136, -132, -4]
+    [1360, 960, 264, 136, -132, -4]
 }
 spriteset(spaceport_1_2_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [212, 139, 47, 25, -27, -5]
+    [407, 240, 45, 28, -23, -5]
 }
 alternative_sprites(spaceport_1_2_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [424, 278, 94, 50, -54, -10]
+    [814, 480, 90, 56, -46, -10]
 }
 alternative_sprites(spaceport_1_2_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [848, 556, 188, 100, -108, -20]
+    [1628, 960, 180, 112, -92, -20]
 }
 spritelayout spaceport_1_2_layout {
     ground { sprite: spaceport_1_2_ground(0); }
-    building { sprite: spaceport_1_2_building(0); xoffset: 0; yoffset: 4; xextent: 16; yextent: 12; zextent: 12; }
+    building { sprite: spaceport_1_2_building(0); xoffset: 0; yoffset: 2; xextent: 16; yextent: 14; zextent: 17; }
 }
 item(FEAT_AIRPORTTILES, spaceport_1_2, 19) {
     property { substitute: 0; }
     graphics { default: spaceport_1_2_layout; }
 }
 spriteset(spaceport_2_2_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [260, 139, 66, 34, -33, -1]
+    [0, 275, 66, 34, -33, -1]
 }
 alternative_sprites(spaceport_2_2_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [520, 278, 132, 68, -66, -2]
+    [0, 550, 132, 68, -66, -2]
 }
 alternative_sprites(spaceport_2_2_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1040, 556, 264, 136, -132, -4]
+    [0, 1100, 264, 136, -132, -4]
 }
 spriteset(spaceport_2_2_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [327, 139, 52, 26, -33, -9]
+    [67, 275, 52, 32, -33, -14]
 }
 alternative_sprites(spaceport_2_2_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [654, 278, 104, 52, -66, -18]
+    [134, 550, 104, 64, -66, -28]
 }
 alternative_sprites(spaceport_2_2_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1308, 556, 208, 104, -132, -36]
+    [268, 1100, 208, 128, -132, -56]
 }
 spritelayout spaceport_2_2_layout {
     ground { sprite: spaceport_2_2_ground(0); }
-    building { sprite: spaceport_2_2_building(0); xoffset: 0; yoffset: 7; xextent: 16; yextent: 9; zextent: 10; }
+    building { sprite: spaceport_2_2_building(0); xoffset: 0; yoffset: 7; xextent: 16; yextent: 9; zextent: 17; }
 }
 item(FEAT_AIRPORTTILES, spaceport_2_2, 20) {
     property { substitute: 0; }
     graphics { default: spaceport_2_2_layout; }
 }
 spriteset(spaceport_3_2_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [380, 139, 66, 34, -33, -1]
+    [120, 275, 66, 34, -33, -1]
 }
 alternative_sprites(spaceport_3_2_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [760, 278, 132, 68, -66, -2]
+    [240, 550, 132, 68, -66, -2]
 }
 alternative_sprites(spaceport_3_2_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1520, 556, 264, 136, -132, -4]
+    [480, 1100, 264, 136, -132, -4]
 }
 spriteset(spaceport_3_2_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [447, 139, 50, 28, -25, -6]
+    [187, 275, 55, 35, -26, -9]
 }
 alternative_sprites(spaceport_3_2_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [894, 278, 100, 56, -50, -12]
+    [374, 550, 110, 70, -52, -18]
 }
 alternative_sprites(spaceport_3_2_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1788, 556, 200, 112, -100, -24]
+    [748, 1100, 220, 140, -104, -36]
 }
 spritelayout spaceport_3_2_layout {
     ground { sprite: spaceport_3_2_ground(0); }
-    building { sprite: spaceport_3_2_building(0); xoffset: 0; yoffset: 4; xextent: 13; yextent: 12; zextent: 12; }
+    building { sprite: spaceport_3_2_building(0); xoffset: 0; yoffset: 2; xextent: 16; yextent: 14; zextent: 18; }
 }
 item(FEAT_AIRPORTTILES, spaceport_3_2, 21) {
     property { substitute: 0; }
     graphics { default: spaceport_3_2_layout; }
 }
 spriteset(spaceport_4_2_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [0, 182, 65, 34, -32, -1]
+    [243, 275, 65, 34, -32, -1]
 }
 alternative_sprites(spaceport_4_2_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [0, 364, 130, 68, -64, -2]
+    [486, 550, 130, 68, -64, -2]
 }
 alternative_sprites(spaceport_4_2_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [0, 728, 260, 136, -128, -4]
+    [972, 1100, 260, 136, -128, -4]
 }
 spriteset(spaceport_4_2_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [66, 182, 56, 41, -30, -14]
+    [309, 275, 52, 40, -26, -15]
 }
 alternative_sprites(spaceport_4_2_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [132, 364, 112, 82, -60, -28]
+    [618, 550, 104, 80, -52, -30]
 }
 alternative_sprites(spaceport_4_2_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [264, 728, 224, 164, -120, -56]
+    [1236, 1100, 208, 160, -104, -60]
 }
 spritelayout spaceport_4_2_layout {
     ground { sprite: spaceport_4_2_ground(0); }
-    building { sprite: spaceport_4_2_building(0); xoffset: 0; yoffset: 3; xextent: 16; yextent: 13; zextent: 26; }
+    building { sprite: spaceport_4_2_building(0); xoffset: 2; yoffset: 3; xextent: 14; yextent: 13; zextent: 26; }
 }
 item(FEAT_AIRPORTTILES, spaceport_4_2, 22) {
     property { substitute: 0; }
     graphics { default: spaceport_4_2_layout; }
 }
 spriteset(spaceport_0_3_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [123, 182, 65, 33, -33, 0]
+    [362, 275, 65, 33, -33, 0]
 }
 alternative_sprites(spaceport_0_3_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [246, 364, 130, 66, -66, 0]
+    [724, 550, 130, 66, -66, 0]
 }
 alternative_sprites(spaceport_0_3_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [492, 728, 260, 132, -132, 0]
+    [1448, 1100, 260, 132, -132, 0]
 }
 spriteset(spaceport_0_3_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [189, 182, 60, 37, -30, -5]
+    [428, 275, 60, 43, -30, -11]
 }
 alternative_sprites(spaceport_0_3_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [378, 364, 120, 74, -60, -10]
+    [856, 550, 120, 86, -60, -22]
 }
 alternative_sprites(spaceport_0_3_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [756, 728, 240, 148, -120, -20]
+    [1712, 1100, 240, 172, -120, -44]
 }
 spritelayout spaceport_0_3_layout {
     ground { sprite: spaceport_0_3_ground(0); }
-    building { sprite: spaceport_0_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 11; }
+    building { sprite: spaceport_0_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 16; }
 }
 item(FEAT_AIRPORTTILES, spaceport_0_3, 23) {
     property { substitute: 0; }
     graphics { default: spaceport_0_3_layout; }
 }
 spriteset(spaceport_1_3_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [250, 182, 65, 33, -33, 0]
+    [0, 319, 65, 33, -33, 0]
 }
 alternative_sprites(spaceport_1_3_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [500, 364, 130, 66, -66, 0]
+    [0, 638, 130, 66, -66, 0]
 }
 alternative_sprites(spaceport_1_3_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1000, 728, 260, 132, -132, 0]
+    [0, 1276, 260, 132, -132, 0]
 }
 spriteset(spaceport_1_3_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [316, 182, 65, 30, -33, 1]
+    [66, 319, 65, 39, -33, -8]
 }
 alternative_sprites(spaceport_1_3_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [632, 364, 130, 60, -66, 2]
+    [132, 638, 130, 78, -66, -16]
 }
 alternative_sprites(spaceport_1_3_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1264, 728, 260, 120, -132, 4]
+    [264, 1276, 260, 156, -132, -32]
 }
 spritelayout spaceport_1_3_layout {
     ground { sprite: spaceport_1_3_ground(0); }
-    building { sprite: spaceport_1_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 10; }
+    building { sprite: spaceport_1_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 17; }
 }
 item(FEAT_AIRPORTTILES, spaceport_1_3, 24) {
     property { substitute: 0; }
     graphics { default: spaceport_1_3_layout; }
 }
 spriteset(spaceport_2_3_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [382, 182, 65, 33, -33, 0]
+    [132, 319, 65, 33, -33, 0]
 }
 alternative_sprites(spaceport_2_3_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [764, 364, 130, 66, -66, 0]
+    [264, 638, 130, 66, -66, 0]
 }
 alternative_sprites(spaceport_2_3_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1528, 728, 260, 132, -132, 0]
+    [528, 1276, 260, 132, -132, 0]
 }
 spriteset(spaceport_2_3_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [448, 182, 57, 40, -33, -10]
+    [198, 319, 57, 46, -33, -16]
 }
 alternative_sprites(spaceport_2_3_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [896, 364, 114, 80, -66, -20]
+    [396, 638, 114, 92, -66, -32]
 }
 alternative_sprites(spaceport_2_3_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [1792, 728, 228, 160, -132, -40]
+    [792, 1276, 228, 184, -132, -64]
 }
 spritelayout spaceport_2_3_layout {
     ground { sprite: spaceport_2_3_ground(0); }
-    building { sprite: spaceport_2_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 12; }
+    building { sprite: spaceport_2_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 17; }
 }
 item(FEAT_AIRPORTTILES, spaceport_2_3, 25) {
     property { substitute: 0; }
     graphics { default: spaceport_2_3_layout; }
 }
 spriteset(spaceport_3_3_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [0, 224, 65, 33, -33, 0]
+    [256, 319, 65, 33, -33, 0]
 }
 alternative_sprites(spaceport_3_3_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [0, 448, 130, 66, -66, 0]
+    [512, 638, 130, 66, -66, 0]
 }
 alternative_sprites(spaceport_3_3_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [0, 896, 260, 132, -132, 0]
+    [1024, 1276, 260, 132, -132, 0]
 }
 spriteset(spaceport_3_3_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [66, 224, 45, 39, -19, -10]
+    [322, 319, 52, 45, -26, -16]
 }
 alternative_sprites(spaceport_3_3_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [132, 448, 90, 78, -38, -20]
+    [644, 638, 104, 90, -52, -32]
 }
 alternative_sprites(spaceport_3_3_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [264, 896, 180, 156, -76, -40]
+    [1288, 1276, 208, 180, -104, -64]
 }
 spritelayout spaceport_3_3_layout {
     ground { sprite: spaceport_3_3_ground(0); }
-    building { sprite: spaceport_3_3_building(0); xoffset: 0; yoffset: 0; xextent: 14; yextent: 16; zextent: 10; }
+    building { sprite: spaceport_3_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 17; }
 }
 item(FEAT_AIRPORTTILES, spaceport_3_3, 26) {
     property { substitute: 0; }
     graphics { default: spaceport_3_3_layout; }
 }
 spriteset(spaceport_4_3_ground, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [112, 224, 64, 32, -32, 0]
+    [375, 319, 64, 32, -32, 0]
 }
 alternative_sprites(spaceport_4_3_ground, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [224, 448, 128, 64, -64, 0]
+    [750, 638, 128, 64, -64, 0]
 }
 alternative_sprites(spaceport_4_3_ground, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [448, 896, 256, 128, -128, 0]
+    [1500, 1276, 256, 128, -128, 0]
 }
 spriteset(spaceport_4_3_building, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [177, 224, 54, 51, -26, -22]
+    [440, 319, 54, 47, -26, -18]
 }
 alternative_sprites(spaceport_4_3_building, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [354, 448, 108, 102, -52, -44]
+    [880, 638, 108, 94, -52, -36]
 }
 alternative_sprites(spaceport_4_3_building, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [708, 896, 216, 204, -104, -88]
+    [1760, 1276, 216, 188, -104, -72]
 }
 spritelayout spaceport_4_3_layout {
     ground { sprite: spaceport_4_3_ground(0); }
-    building { sprite: spaceport_4_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 24; }
+    building { sprite: spaceport_4_3_building(0); xoffset: 0; yoffset: 0; xextent: 16; yextent: 16; zextent: 22; }
 }
 item(FEAT_AIRPORTTILES, spaceport_4_3, 27) {
     property { substitute: 0; }
     graphics { default: spaceport_4_3_layout; }
 }
 spriteset(spaceport_preview, ZOOM_LEVEL_NORMAL, BIT_DEPTH_32BPP, "gfx/spaceport_1x.png") {
-    [232, 224, 144, 86, 0, 0]
+    [0, 367, 144, 109, 0, 0]
 }
 alternative_sprites(spaceport_preview, ZOOM_LEVEL_IN_2X, BIT_DEPTH_32BPP, "gfx/spaceport_2x.png") {
-    [464, 448, 288, 172, 0, 0]
+    [0, 734, 288, 218, 0, 0]
 }
 alternative_sprites(spaceport_preview, ZOOM_LEVEL_IN_4X, BIT_DEPTH_32BPP, "gfx/spaceport_4x.png") {
-    [928, 896, 576, 344, 0, 0]
+    [0, 1468, 576, 436, 0, 0]
 }
 tilelayout spaceport_tiles {
     rotation: DIRECTION_NORTH;

@@ -14,7 +14,7 @@ record the decision here.
 | Cargo Drone | vehicle life / model life | 12 / 40 years | |
 | Cargo Drone | graphics | handoff art, one view for all directions | `tools/make_vehicles.py` |
 | Drone Port | available from | 2020 | |
-| Drone Port | layout and graphics | 4×2, three pads, own 3D models | Moves like a helistation; the handoff art has four pads, and airports have at most three |
+| Drone Port | layout and graphics | 4×2, distribution tower and four pads, own 3D models | Moves like a helistation; at most three drones load at once |
 | Drone Port | catchment / noise / maintenance | 4 / 1 / 10 | |
 | Drones family | minimum market tier | town | Villages get no drone ports |
 | Drones family | markets | mail | Freight by drone not enabled |

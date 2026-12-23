@@ -61,65 +61,150 @@ def windows(s, axis, wall, start, end, z0, z1, step=2.0, colour=GLASS):
         at += step
 
 
-def hangar(s, x0, x1, depth, height, colour):
-    """A hangar for the depot tile, open towards the south-east."""
-    s.box(x0, 1.5, 0, x1, depth, height, colour, top=(118, 122, 130))
-    for i in range(4):
-        a = x0 + 1 + (x1 - x0 - 2) * i / 4
-        s.rect(a, 2.6, a + (x1 - x0 - 2) / 4 * .55, depth - 1, height + .05, BLUE)
-    s.wall_y(depth + .03, x0, x1, height - 2.4, height - .8, BLUE)
-    s.wall_y(depth + .03, x0 + 1.4, x1 - 1.4, 0, height - 3.4, (26, 28, 34))
-    s.wall_y(depth + .05, x0 + 1.4, x1 - 1.4, height - 4.3, height - 3.4, YELLOW)
-    s.wall_x(x1 + .03, 2.4, depth - .8, height - 5, height - 2.6, GLASS, lit=False)
+def tree(s, x, y, size=1.0):
+    s.cylinder(x, y, .22, 0, 2, (96, 70, 48), n=6)
+    s.dome(x, y, 1.25 * size, 1.6, (72, 128, 58), height=4.6 * size, n=9)
+
+
+def van(s, x, y, colour):
+    """A delivery van with its back to a building on its north-west side."""
+    s.box(x, y, .5, x + 1.9, y + 2.6, 4, colour)
+    s.box(x, y + 2.6, .5, x + 1.9, y + 3.5, 2.8, colour)
+    s.wall_y(y + 3.53, x + .2, x + 1.7, 1.5, 2.6, GLASS, lit=False)
+    s.wall_x(x + 1.93, y + .3, y + 2.3, 1.7, 2.9, BLUE if colour == WHITE else WHITE)
+
+
+def curtain_wall(s, x0, x1, y0, y1, z0, z1, floor=5.0, step=2.0):
+    """Glass over the two visible sides of a block: panes in several blues, with a floor line under each row."""
+    rng = random.Random(int(x0 * 7 + z0))
+    shades = [(52, 116, 168), (62, 134, 188), (74, 150, 205), (98, 172, 220), (44, 100, 150)]
+    z = z0
+    while z + floor <= z1 + .01:
+        for axis, wall, a0, a1 in (("y", y1, x0, x1), ("x", x1, y0, y1)):
+            count = max(1, round((a1 - a0) / step))
+            wide = (a1 - a0) / count
+            for i in range(count):
+                colour = (255, 214, 120) if rng.random() < .07 else rng.choice(shades)
+                (s.wall_y if axis == "y" else s.wall_x)(wall + .03, a0 + i * wide + .14, a0 + (i + 1) * wide - .14,
+                                                       z + .9, z + floor - .3, colour, lit=False)
+        z += floor
 
 
 def drone_port():
-    """4 by 2 tiles, on the helistation's movements: hangar at (0, 0), pads at (40, 8), (56, 8) and (56, 24)."""
+    """4 by 2 tiles, on the helistation's movements. A distribution tower fills the 2 by 2 tiles at the back and four
+    pads the 2 by 2 in front. The game loads drones at (40, 8), (56, 8) and (56, 24); a helistation has no fourth
+    place, so the pad at (40, 24) is the one drones cross on their way out of the tower. Drones that come in for
+    servicing land by (8, 22) and take off from there, so the low roof there is a landing deck."""
     s = Scene()
     s.ground = True
     s.rect(0, 0, 64, 32, 0, CONCRETE, texture=5)
-    for i in range(1, 8):
-        s.rect(i * 8 - .08, 0, i * 8 + .08, 32, .02, (128, 128, 124))
-    for i in range(1, 4):
-        s.rect(0, i * 8 - .08, 64, i * 8 + .08, .02, (128, 128, 124))
-    s.rect(32.6, .6, 63.4, 31.4, .06, ASPHALT, texture=4)
-    for x0, y0, x1, y1 in ((32.6, .6, 63.4, .95), (32.6, 31.05, 63.4, 31.4), (32.6, .6, 32.95, 31.4), (63.05, .6, 63.4, 31.4)):
+    s.rect(0, 27, 32, 32, .04, ASPHALT, texture=4)
+    for i in range(7):
+        s.rect(2.6 + i * 4, 27.2, 2.8 + i * 4, 31.4, .08, WHITE)
+    s.rect(32.3, .4, 63.6, 31.6, .06, (54, 57, 65), texture=4)
+    for x0, y0, x1, y1 in ((32.3, .4, 63.6, .8), (32.3, 31.2, 63.6, 31.6), (32.3, .4, 32.7, 31.6), (63.2, .4, 63.6, 31.6)):
         s.rect(x0, y0, x1, y1, .09, YELLOW)
-    s.rect(3, 13, 13, 25, .06, ASPHALT, texture=4)
-    s.rect(3, 18.5, 33, 25, .06, ASPHALT, texture=4)
-    for x in range(5, 46, 4):
-        s.rect(x, 21.7, x + 2, 22.3, .1, YELLOW)
-    for x, y in ((40, 8), (56, 8), (56, 24)):
-        pad(s, x, y, 6.6)
-    # The fourth corner of the deck: charging bays.
-    for i in range(3):
-        s.rect(35 + i * 4, 26, 38 + i * 4, 30.2, .1, BLUE)
-        s.rect(35.4 + i * 4, 26.4, 37.6 + i * 4, 29.8, .12, ASPHALT)
+    for a, b in ((47.85, 48.15),):  # Light strips between the pads.
+        for i in range(8):
+            s.rect(a, 1.8 + i * 3.7, b, 3.6 + i * 3.7, .1, (90, 190, 255))
+    for i in range(8):
+        s.rect(33.6 + i * 3.7, 15.85, 35.4 + i * 3.7, 16.15, .1, (90, 190, 255))
+    for x in (40, 56):
+        for y in (8, 24):
+            s.disc(x, y, .12, 7.4, (84, 88, 98), n=8, a0=np.pi / 8, a1=np.pi / 8 + 2 * np.pi, texture=3)
+            pad(s, x, y, 6.5)
     s.ground = False
-    hangar(s, 2, 14, 12.5, 15, WALL)
-    # Parcel building.
-    s.box(17.5, 2, 0, 30.5, 13, 20, WALL, top=(122, 126, 134))
-    s.wall_y(13.03, 17.5, 30.5, 17.2, 18.8, BLUE)
-    s.wall_x(30.53, 2, 13, 17.2, 18.8, BLUE)
-    windows(s, "y", 13, 18.4, 30.2, 11, 15)
-    windows(s, "x", 30.5, 2.8, 12.8, 11, 15)
-    windows(s, "x", 30.5, 2.8, 12.8, 4, 8)
-    for x in (18.6, 22.8, 27):
-        s.wall_y(13.05, x, x + 2.8, 0, 7, PALE)
-        s.wall_y(13.07, x, x + 2.8, 6.2, 7, YELLOW)
-    s.box(19.5, 4, 20, 23, 8, 24, PALE)
-    s.disc(21.2, 6, 24.05, 1.3, DARK)
-    s.box(25, 4, 20, 28.5, 7, 23, PALE)
-    mast(s, 29, 10.5, 20, 13)
-    # Parcel lockers and crates in front.
-    for x, colour in ((3, WHITE), (7.4, WHITE), (11.8, BLUE), (19, WHITE), (23.4, BLUE)):
-        s.box(x, 28, 0, x + 3.6, 30.6, 5, colour, top=PALE)
-        s.wall_y(30.63, x + .5, x + 3.1, 1, 3.6, (180, 186, 196))
-    posts(s, [(x, 31.6) for x in range(1, 64, 5)] + [(63.6, y) for y in range(1, 32, 5)])
-    lamp(s, 63, 16, 9)
-    lamp(s, 48, 31, 9)
-    lamp(s, 33.4, 31, 9)
+    top = 86
+    # Tower: glass between two solid ends, with a lit stripe as on the data centre, and drone bays in the front.
+    s.box(1, 1, 0, 31, 14.4, top, WALL, top=(112, 116, 124))
+    curtain_wall(s, 1.4, 21, 1.6, 14.4, 26, top - 6)
+    curtain_wall(s, 28, 31, 1.6, 14.4, 6, top - 6)
+    s.wall_y(14.44, 21.6, 27.4, 6, top - 6, (40, 43, 52))
+    s.wall_y(14.48, 24, 25, 6, top - 6, (70, 176, 255), lit=False)
+    for i in range(5):
+        z = 27 + i * 11
+        for a in (3.2, 12.2):  # Launch bays.
+            s.wall_y(14.46, a, a + 5.6, z, z + 6.5, (24, 26, 33))
+            s.wall_y(14.48, a + .3, a + 5.3, z + 5.4, z + 6.1, (110, 200, 255), lit=False)
+            s.box(a - .2, 14.5, z - 1, a + 5.8, 15.9, z, PALE)
+    s.wall_y(14.5, 1, 31, top - 5, top - 1, BLUE)
+    s.wall_x(31.04, 1, 14.4, top - 5, top - 1, BLUE)
+    s.box(1, 1, top, 31, 1.6, top + 2, PALE)
+    s.box(1, 1, top, 1.6, 14.4, top + 2, PALE)
+    s.box(1, 13.8, top, 31, 14.4, top + 2, PALE)
+    s.box(30.4, 1, top, 31, 14.4, top + 2, PALE)
+    for x in (4, 9.5, 15):
+        s.box(x, 3.4, top, x + 4.2, 7.4, top + 4, PALE)
+        s.disc(x + 2.1, 5.4, top + 4.05, 1.4, DARK)
+        s.disc(x + 2.1, 5.4, top + 4.08, .5, STEEL)
+    for i in range(5):
+        s.box(3.6 + i * 3.4, 9, top + .6, 6.4 + i * 3.4, 13.2, top + 1.4, (34, 58, 116))
+    s.box(22, 4, top, 28.6, 12, top + 8, WALL, top=PALE)
+    windows(s, "y", 12, 22.6, 28.4, top + 2.4, top + 6, step=1.4)
+    windows(s, "x", 28.6, 4.5, 11.8, top + 2.4, top + 6, step=1.4)
+    mast(s, 25, 6, top + 8, 20)
+    s.dome(27, 10, 1.3, top + 8, WHITE)
+    # Low sorting hall with loading docks. Its roof is the deck for drones going in and out of the workshop.
+    roof = 21
+    s.box(.6, 14.4, 0, 31.4, 27, roof, (206, 210, 216), top=(96, 100, 110))
+    s.wall_y(27.03, .6, 31.4, roof - 4, roof - 1.2, BLUE)
+    s.wall_x(31.43, 14.4, 27, roof - 4, roof - 1.2, BLUE)
+    windows(s, "y", 27, 1.4, 31, 11, 15, step=1.5)
+    for i in range(7):
+        s.wall_y(27.05, 1.6 + i * 4.15, 4.6 + i * 4.15, 0, 8.4, YELLOW)
+        s.wall_y(27.07, 1.9 + i * 4.15, 4.3 + i * 4.15, 0, 7.6, (70, 74, 84) if i % 3 else (238, 226, 180))
+    s.wall_x(31.45, 17.4, 26.4, 0, 14.6, YELLOW)  # The door the drones use.
+    s.wall_x(31.47, 17.9, 25.9, 0, 13.8, (24, 26, 33))
+    s.wall_x(31.49, 18.2, 25.6, 12.4, 13.2, (110, 200, 255), lit=False)
+    s.disc(10.3, 20.6, roof + .05, 5.1, DARK, texture=3)
+    s.disc(10.3, 20.6, roof + .1, 5.0, YELLOW, inner=4.4)
+    s.disc(10.3, 20.6, roof + .1, 1.4, WHITE)
+    for i in range(4):
+        s.box(16.5 + i * 3.6, 18.4, roof, 19.3 + i * 3.6, 25.4, roof + 1.2, (34, 58, 116))
+        s.rect(16.5 + i * 3.6, 21.7, 19.3 + i * 3.6, 22.1, roof + 1.25, (110, 140, 200))
+    for i, colour in enumerate((WHITE, None, BLUE, WHITE, None, WHITE, BLUE)):
+        if colour:
+            van(s, 2.2 + i * 4.15, 27.6, colour)
+    for x, y in ((63, 16), (48, .8)):
+        lamp(s, x, y, 9)
+    posts(s, [(x, 31.7) for x in range(34, 64, 5)] + [(63.7, y) for y in range(1, 32, 5)], 2.4)
     return s, (4, 2)
+
+
+def lattice(s, x, y, half, top, colour, step=6):
+    """A square lattice tower, with its two visible sides braced."""
+    x0, x1, y0, y1 = x - half, x + half, y - half, y + half
+    for px in (x0, x1):
+        for py in (y0, y1):
+            s.line((px, py, 0), (px, py, top), .45, colour)
+    for i in range(int(top // step)):
+        a, b = i * step, i * step + step
+        for p, q in (((x0, y1), (x1, y1)), ((x1, y0), (x1, y1))):
+            s.line((*p, b), (*q, b), .32, colour)
+            s.line((*p, a), (*q, b), .22, STEEL)
+            s.line((*q, a), (*p, b), .22, STEEL)
+
+
+def launch_tower(s, x, y, reach):
+    """A launch tower with a crane, a lift shaft and three arms to a rocket `reach` units to its north-east."""
+    top = 78
+    lattice(s, x, y, 1.6, top, (214, 92, 52))
+    s.box(x - .5, y - .5, 0, x + .5, y + .5, top, (120, 126, 138))
+    for z in (24, 48, 72):
+        s.box(x - 2, y - 2, z, x + 2, y + 2, z + .9, PALE)
+    s.box(x - 2.2, y - 2.2, top, x + 2.2, y + 2.2, top + 6, DARK, top=PALE)
+    windows(s, "y", y + 2.2, x - 2, x + 2.4, top + 1.6, top + 4.2, step=1.1)
+    windows(s, "x", x + 2.2, y - 2, y + 2.4, top + 1.6, top + 4.2, step=1.1)
+    s.line((x + 3, y, top + 9), (x - reach - 1, y, top + 9), .6, YELLOW)
+    s.line((x, y, top + 6), (x, y, top + 14), .5, YELLOW)
+    s.line((x, y, top + 14), (x - reach, y, top + 9), .22, DARK)
+    s.box(x + 2.2, y - .7, top + 6.6, x + 3.8, y + .7, top + 10, DARK)
+    mast(s, x, y, top + 14, 6)
+    for z in (18, 40, 56):
+        end = x - reach + 1.2
+        s.line((x, y + 1.4, z), (end, y + 2.6, z), .8, (72, 78, 92))
+        s.line((x, y + 1.4, z - 5), (end, y + 2.6, z), .35, STEEL)
+        s.box(end - .5, y + 2, z - 1.6, end + .6, y + 3.4, z + 1.6, WHITE)
 
 
 def spaceport():
@@ -127,109 +212,137 @@ def spaceport():
     launches helicopters at (40, 8) and (56, 8), so the launch pads are there."""
     s = Scene()
     s.ground = True
-    s.rect(0, 0, 80, 64, 0, CONCRETE, texture=5)
+    s.rect(0, 0, 80, 64, 0, (112, 142, 82), texture=9)
+    s.rect(28, .6, 79.4, 17.4, .02, CONCRETE, texture=5)
+    s.rect(1, 1, 28, 17.4, .02, PALE, texture=4)
+    s.rect(1, 36, 79, 63, .02, CONCRETE, texture=5)
     for i in range(1, 10):
-        s.rect(i * 8 - .08, 0, i * 8 + .08, 64, .02, (130, 130, 126))
-    for i in range(1, 8):
-        s.rect(0, i * 8 - .08, 80, i * 8 + .08, .02, (130, 130, 126))
-    s.rect(4, 18.5, 78, 26, .06, ASPHALT, texture=4)
-    s.rect(64.5, 12, 77, 26, .06, ASPHALT, texture=4)
-    for x in range(6, 76, 4):
-        s.rect(x, 21.9, x + 2, 22.4, .1, YELLOW)
+        s.rect(i * 8 - .08, 36, i * 8 + .08, 63, .03, (130, 130, 126))
+    for y in (44, 52, 60):
+        s.rect(1, y - .08, 79, y + .08, .03, (130, 130, 126))
+    # Crawlerway from the assembly building to the pads.
+    gravel, track = (176, 158, 126), (140, 122, 96)
+    s.rect(30, 18, 78.6, 27, .06, gravel, texture=10)
+    s.rect(64.4, 11, 78.6, 27, .06, gravel, texture=10)
+    for y in (19.6, 23.4):
+        s.rect(30, y, 78.6, y + 1.8, .08, track, texture=8)
     for x in (40, 56):
-        s.disc(x, 8, .1, 7.9, (120, 112, 100), n=8, a0=np.pi / 8, a1=np.pi / 8 + 2 * np.pi, texture=5)
-        s.disc(x, 8, .12, 6.8, (86, 82, 78), texture=6)
-        s.disc(x, 8, .14, 6.8, BLUE, inner=5.9)
-        s.disc(x, 8, .14, 2.9, YELLOW, inner=2.5)
-        s.disc(x, 8, .13, 2.5, (52, 48, 46), texture=6)
-        for a in range(4):
-            s.disc(x, 8, .16, 5.9, WHITE, inner=3.0, n=1, a0=a * np.pi / 2 - .05, a1=a * np.pi / 2 + .05)
-        s.rect(x - 1.2, 15.8, x + 1.2, 18.6, .11, ASPHALT, texture=4)
+        s.rect(x - 4, 13, x + 4, 18.2, .07, gravel, texture=10)
+        for d in (-3, 1.4):
+            s.rect(x + d, 13, x + d + 1.6, 19.7, .08, track, texture=8)
+        s.disc(x, 8, .1, 7.9, (164, 160, 150), n=8, a0=np.pi / 8, a1=np.pi / 8 + 2 * np.pi, texture=5)
+        s.disc(x, 8, .12, 7.0, (98, 95, 92), texture=7)
+        s.disc(x, 8, .14, 7.0, YELLOW, inner=6.5)
+        for a in range(16):  # Hazard marks round the edge.
+            s.disc(x, 8, .16, 7.0, DARK, inner=6.5, n=1, a0=a * np.pi / 8, a1=a * np.pi / 8 + .19)
+        s.disc(x, 8, .15, 4.9, BLUE, inner=4.5)
+        s.disc(x, 8, .15, 3.6, (52, 48, 46), texture=8)  # Scorched steel mount over the flame trench.
+        s.rect(x - 1.1, 1.2, x + 1.1, 5, .17, (34, 32, 34))
+        for i in range(5):
+            s.rect(x - 1.1, 1.5 + i * .7, x + 1.1, 1.7 + i * .7, .18, STEEL)
+    s.disc(8.5, 9, .08, 8, (190, 190, 184), texture=3)
     # Road and car park in front.
-    s.rect(4, 31, 78, 35, .06, ASPHALT, texture=4)
-    for x in range(6, 76, 4):
-        s.rect(x, 32.8, x + 2, 33.1, .1, WHITE)
-    s.rect(24, 55, 58, 62.5, .06, ASPHALT, texture=4)
+    s.rect(1, 29.5, 79, 34, .06, ASPHALT, texture=4)
+    for x in range(3, 77, 4):
+        s.rect(x, 31.6, x + 2, 31.9, .1, WHITE)
+    s.rect(24, 55.2, 60, 62.7, .06, ASPHALT, texture=4)
     rng = random.Random(4)
-    for i in range(16):
-        s.rect(25 + i * 2, 55.4, 25.15 + i * 2, 58.2, .1, WHITE)
-        if rng.random() < .7:
+    for i in range(17):
+        s.rect(25 + i * 2, 55.6, 25.15 + i * 2, 58.4, .1, WHITE)
+        if rng.random() < .75:
             colour = rng.choice([WHITE, BLUE, RED, STEEL, DARK, YELLOW])
-            s.box(25.5 + i * 2, 55.8, .1, 26.7 + i * 2, 57.9, 1.6, colour)
-            s.box(25.6 + i * 2, 56.3, 1.6, 26.6 + i * 2, 57.3, 2.6, GLASS)
+            s.box(25.5 + i * 2, 56, .1, 26.7 + i * 2, 58.1, 1.6, colour)
+            s.box(25.6 + i * 2, 56.5, 1.6, 26.6 + i * 2, 57.5, 2.6, GLASS)
     s.ground = False
-    # Mission control.
-    s.box(2, 2, 0, 14, 13, 16, WALL, top=(122, 126, 134))
-    windows(s, "y", 13, 2.8, 13.8, 4, 12, step=1.8)
-    windows(s, "x", 14, 2.8, 12.8, 4, 12, step=1.8)
-    s.wall_y(13.03, 2, 14, 13.6, 15, BLUE)
-    s.wall_x(14.03, 2, 13, 13.6, 15, BLUE)
-    s.cylinder(8, 7.5, 3.6, 16, 21, WHITE)
-    s.cylinder(8, 7.5, 4.0, 21, 24, GLASS, top=PALE)
-    mast(s, 3.2, 3.2, 16, 14)
-    s.dome(12, 4, 1.7, 16, WHITE)
-    # Water tower beside the first pad.
-    s.cylinder(19.5, 4.5, .7, 0, 22, STEEL)
-    s.dome(19.5, 4.5, 3.1, 24, WHITE)
-    s.turned(19.5, 4.5, [(.7, 18, STEEL), (3.1, 24, WHITE)])
-    s.turned(19.5, 4.5, [(3.13, 24, BLUE), (3.05, 26, BLUE)])
-    # Launch tower between the pads, with an arm to each.
-    x0, x1, y0, y1, top = 46.7, 49.3, 1.0, 3.6, 66
-    for x in (x0, x1):
-        for y in (y0, y1):
-            s.line((x, y, 0), (x, y, top), .42, (205, 172, 138))
-    for i in range(11):
-        a, b = i * 6, i * 6 + 6
-        for p, q in (((x0, y1), (x1, y1)), ((x1, y0), (x1, y1))):
-            s.line((*p, b), (*q, b), .3, (190, 158, 125))
-            s.line((*p, a), (*q, b), .22, STEEL)
-            s.line((*q, a), (*p, b), .22, STEEL)
-    s.box(x0 - .6, y0 - .6, top, x1 + .6, y1 + .6, top + 5, DARK, top=PALE)
-    windows(s, "y", y1 + .6, x0 - .4, x1 + .8, top + 1.4, top + 3.6, step=1.1)
-    windows(s, "x", x1 + .6, y0 - .4, y1 + .8, top + 1.4, top + 3.6, step=1.1)
-    mast(s, 48, 2.3, top + 5, 7)
-    for z in (30, 48):
-        for x in (42.2, 53.8):
-            s.line((48, 3.2, z), (x, 5.4, z), .55, DARK)
-            s.line((48, 3.2, z - 5), (x, 5.4, z), .3, DARK)
-            s.box(x - .6, 4.8, z - 1.5, x + .6, 6, z + 1.5, STEEL)
-    # Fuel tanks beside the first pad.
-    for x in (25.6, 29.3):
-        s.cylinder(x, 3.2, 1.6, 0, 17, WHITE)
-        s.dome(x, 3.2, 1.6, 17, WHITE, height=2.5)
-        s.turned(x, 3.2, [(1.64, 11, BLUE), (1.64, 13, BLUE)])
-    s.line((30.9, 3.2, 1.5), (36, 3.2, 1.5), .5, STEEL)
-    hangar(s, 65.5, 78.5, 12, 17, PALE)
-    # Terminal, with a glass front and solar panels.
-    s.box(26, 39, 0, 57, 52, 9, PALE, top=(202, 204, 206))
-    windows(s, "y", 52, 27, 56.8, 1, 7, step=1.6)
-    windows(s, "x", 57, 39.8, 51.8, 1, 7, step=1.6)
-    s.wall_y(52.03, 26, 57, 7.4, 8.6, BLUE)
-    s.wall_x(57.03, 39, 52, 7.4, 8.6, BLUE)
-    for i in range(6):
-        for j in range(2):
-            x, y = 27.5 + i * 4.9, 40.5 + j * 5.6
-            s.box(x, y, 9, x + 3.9, y + 4.4, 9.8, (34, 58, 116))
-            for k in (1.3, 2.6):
-                s.rect(x + k - .06, y, x + k + .06, y + 4.4, 9.85, (110, 140, 200))
-    # Fuel farm.
-    for x, y in ((6, 42), (12.5, 42), (6, 49), (12.5, 49)):
-        s.dome(x, y, 2.6, 4.5, WHITE)
-        s.cylinder(x, y, 2.6, 1, 4.5, WHITE)
-        s.turned(x, y, [(2.64, 3, BLUE), (2.64, 4.3, BLUE)])
-    s.line((2.5, 45.5, 1), (17, 45.5, 1), .5, STEEL)
-    s.box(4, 55, 0, 13, 60, 6, WALL, top=PALE)
-    s.wall_y(60.03, 5, 8, 0, 4.4, YELLOW)
+    # Mission control: a round glass tower on a stepped base.
+    s.cylinder(8.5, 9, 6.6, 0, 7, WHITE, top=(196, 200, 206), n=40)
+    s.turned(8.5, 9, [(6.64, 2, GLASS), (6.64, 5.6, GLASS)], 40)
+    s.cylinder(8.5, 9, 3.6, 7, 34, WALL, n=32)
+    for i in range(5):
+        s.turned(8.5, 9, [(3.64, 9 + i * 5, GLASS), (3.64, 12.4 + i * 5, GLASS)], 32)
+    s.turned(8.5, 9, [(3.6, 33, WHITE), (5.4, 37, WHITE), (5.4, 38, (56, 120, 172)), (5.8, 43, WHITE), (5.8, 44.5, WHITE)], 36)
+    s.disc(8.5, 9, 44.5, 5.8, PALE)
+    s.turned(8.5, 9, [(5.84, 43, BLUE), (5.84, 44.4, BLUE)], 36)
+    s.dome(8.5, 9, 2.4, 44.5, WHITE)
+    mast(s, 11.6, 9, 44.5, 15)
+    # Water tower for the pads' sound suppression.
+    s.cylinder(21, 5, .8, 0, 34, STEEL)
+    s.turned(21, 5, [(.8, 30, STEEL), (3.4, 36, WHITE), (3.4, 41, WHITE)])
+    s.dome(21, 5, 3.4, 41, WHITE, height=5)
+    s.turned(21, 5, [(3.44, 37, BLUE), (3.44, 39.4, BLUE)])
+    # Propellant tanks.
+    for x in (26.4, 30.4):
+        s.cylinder(x, 3, 1.7, 0, 22, WHITE)
+        s.dome(x, 3, 1.7, 22, WHITE, height=2.6)
+        s.turned(x, 3, [(1.74, 15, BLUE), (1.74, 17, BLUE)])
+    for x in (25.4, 29.2):
+        s.dome(x, 9.5, 1.9, 4, WHITE, n=20)
+        s.cylinder(x, 9.5, 1.9, 1, 4, WHITE)
+    s.line((25, 12.6, 1.2), (33.5, 12.6, 1.2), .5, STEEL)
+    s.line((33.5, 12.6, 1.2), (33.5, 8, 1.2), .5, STEEL)
+    launch_tower(s, 46.6, 3, 6.6)
+    launch_tower(s, 62.4, 3, 6.4)
+    # Lightning mast.
+    for x, y in ((17, 1.6),):
+        s.line((x, y, 0), (x, y, 92), .4, WHITE)
+        s.dome(x, y, .5, 92, RED, n=10)
+    # Assembly building. This is the depot.
+    x0, x1, depth, height = 65.4, 78.8, 12, 46
+    s.box(x0, 1, 0, x1, depth, height, (212, 215, 220), top=(150, 154, 162))
+    s.wall_y(depth + .03, x0 + .4, x0 + 2.2, 0, height, (150, 156, 168))
+    s.wall_y(depth + .03, x1 - 2.2, x1 - .4, 0, height, (150, 156, 168))
+    s.wall_y(depth + .03, x0 + 3, x1 - 3, 0, height - 12, (58, 62, 72))
+    for i in range(9):
+        s.wall_y(depth + .05, x0 + 3, x1 - 3, 13 + i * 5.4, 13.6 + i * 5.4, (90, 96, 108))
+    s.wall_y(depth + .06, x0 + 3, x1 - 3, 0, 12, (22, 24, 30))
+    s.wall_y(depth + .07, x0 + 3, x1 - 3, 11, 12.2, YELLOW)
+    s.wall_y(depth + .05, x0 + 3, x1 - 3, height - 9, height - 3, BLUE)
+    s.wall_x(x1 + .03, 1, depth, height - 9, height - 3, BLUE)
+    s.wall_x(x1 + .03, 2.4, 4.6, 6, height - 13, (150, 156, 168))
+    s.wall_x(x1 + .03, 8.4, 10.6, 6, height - 13, (150, 156, 168))
+    s.wall_x(x1 + .05, 5.6, 7.4, 6, height - 13, GLASS, lit=False)
+    for x in (67.5, 72.5):
+        s.box(x, 3, height, x + 3.4, 6.4, height + 3.5, PALE)
+        s.disc(x + 1.7, 4.7, height + 3.55, 1.1, DARK)
+    mast(s, 77, 9.5, height, 10)
+    # Terminal: a long hall with a curved white roof over a glass front.
+    s.box(25, 39, 0, 59, 50, 8, WALL)
+    curtain_wall(s, 25.3, 59, 39.3, 50, 0, 8, floor=8, step=1.7)
+    steps = np.linspace(0, np.pi, 15)
+    arc = [(44.5 - 7 * np.cos(t), 8 + 9 * np.sin(t)) for t in steps]
+    for k in range(17):
+        a, b = 24 + k * 36 / 17, 24 + (k + 1) * 36 / 17
+        for (ya, za), (yb, zb) in zip(arc[:-1], arc[1:]):
+            normal = np.array([0, (ya + yb) / 2 - 44.5, 5.0])
+            glazed = k % 4 == 2 and ya > 40 and yb < 49.5
+            s.face([(a, ya, za), (b, ya, za), (b, yb, zb), (a, yb, zb)], (96, 160, 205) if glazed else WHITE,
+                   shade=normal / np.linalg.norm(normal))
+    for (ya, za), (yb, zb) in zip(arc[:-1], arc[1:]):
+        s.face([(60, ya, 8), (60, yb, 8), (60, yb, zb), (60, ya, za)], (70, 140, 190), shade=(1, 0, 0), lit=False)
+        s.line((60.1, ya, za), (60.1, yb, zb), .5, BLUE)
+    s.box(38, 50, 0, 46, 53.4, 5, WHITE, top=PALE)
+    s.wall_y(53.43, 38.4, 45.6, .4, 3.8, GLASS, lit=False)
+    # Propellant plant.
+    for x, y in ((5.5, 41), (12, 41), (5.5, 48), (12, 48)):
+        s.turned(x, y, [(.9, 0, STEEL), (1.5, 1.6, STEEL)])
+        s.turned(x, y, [(2.9 * np.cos(t), 8.5 + 6.9 * np.sin(t), WHITE) for t in np.linspace(-1.35, 1.57, 14)], 26)
+        s.turned(x, y, [(2.95, 7.7, BLUE), (2.95, 9.3, BLUE)], 26)
+    s.line((2, 44.5, 1.2), (20, 44.5, 1.2), .6, STEEL)
+    s.line((20, 44.5, 1.2), (20, 36.5, 1.2), .6, STEEL)
+    s.line((8.8, 38, 1.2), (8.8, 51, 1.2), .6, STEEL)
+    for i in range(3):
+        s.box(3 + i * 5, 55, 0, 6.8 + i * 5, 60.6, 6, PALE)
+        s.disc(4.9 + i * 5, 57.8, 6.05, 1.5, DARK)
     # Tracking dish.
-    s.cylinder(68, 46, 2.4, 0, 5, PALE)
-    s.line((68, 46, 5), (68, 46, 11), .9, STEEL)
+    s.cylinder(70, 45, 2.4, 0, 5, PALE)
+    s.line((70, 45, 5), (70, 45, 11), .9, STEEL)
     aim = np.array([.55, .55, .63]) / np.linalg.norm([.55, .55, .63])
     side = np.cross(aim, [0, 0, 1.0]) / np.linalg.norm(np.cross(aim, [0, 0, 1.0]))
     up = np.cross(side, aim)
 
     def tilt(p, direction=False):
         moved = side * p[0] + up * p[1] + aim * p[2]
-        return moved if direction else np.array([68, 46, 13]) + moved * (1, 1, 2.45)
+        return moved if direction else np.array([70, 45, 13]) + moved * (1, 1, 2.45)
     rings = [(5.2, 1.6), (3.9, .9), (2.6, .4), (1.3, .1), (.01, 0)]
     for (r0, a0), (r1, a1) in zip(rings[:-1], rings[1:]):
         for i in range(28):
@@ -239,13 +352,24 @@ def spaceport():
             inward = np.array([-(a0 - a1) * np.cos((a + b) / 2), -(a0 - a1) * np.sin((a + b) / 2), 1.0])
             s.face([tilt(p) for p in quad], WHITE, shade=tilt(inward / np.linalg.norm(inward), True))
     s.line(tilt((0, 0, 0)), tilt((0, 0, 3)), .3, DARK)
-    s.box(64, 55, 0, 74, 60, 6, WALL, top=PALE)
-    windows(s, "y", 60, 64.8, 74, 2, 4.4)
+    s.box(65, 54, 0, 76, 60, 7, WHITE, top=(150, 154, 162))
+    windows(s, "y", 60, 65.6, 75.8, 2, 5, step=1.6)
+    windows(s, "x", 76, 54.6, 59.8, 2, 5, step=1.6)
+    for x in range(3, 78, 5):
+        tree(s, x + rng.random(), 28.4, .7 + rng.random() * .3)
+    for x, y in ((19, 13), (23, 14.4), (16, 15), (18.4, 9.4), (2.5, 15.6), (22, 40), (22, 47), (62.5, 41), (63, 52), (21, 60), (62, 61)):
+        tree(s, x, y, .8 + rng.random() * .35)
     posts(s, [(x, 63.6) for x in range(1, 80, 5)] + [(79.6, y) for y in range(1, 64, 5)] +
-          [(x, .5) for x in range(1, 80, 5)] + [(.5, y) for y in range(1, 64, 5)])
-    for x, y in ((24.5, 17), (64, 17), (22, 36.5), (60, 36.5), (79, 30), (40, 63)):
+          [(x, .5) for x in range(1, 80, 5)] + [(.5, y) for y in range(1, 64, 5)], 2.4)
+    for x, y in ((31, 16.6), (64, 28.4), (22, 35), (61, 35), (79, 28), (41, 63)):
         lamp(s, x, y, 10)
     return s, (5, 4)
+
+
+# The drone port's tower, by row: height of the roof. The game sorts a vehicle above a building's box in front of it
+# and one below it behind, so with only the roof as the box, drones are hidden while they move about inside and come
+# out through the roof deck or the door.
+ROOF_ONLY = {("drone_port", 0): 86, ("drone_port", 1): 21}
 
 
 def airport(name, model):
@@ -260,10 +384,15 @@ def airport(name, model):
             if bounds:
                 origin = (int(bounds[0]) - clip[0], int(bounds[1]) - clip[1])
                 size = [max(1, int(np.ceil(bounds[i + 3])) - clip[i] - origin[i]) for i in (0, 1)]
-                part = scene.render(False, clip, (clip[0] + origin[0], clip[1] + origin[1], 0))
+                tall = min(127, int(np.ceil(bounds[5])))
+                place, base = f"zextent: {tall};", 0
+                if (name, y) in ROOF_ONLY and x < 2:
+                    base = ROOF_ONLY[name, y] - 1
+                    place = f"zoffset: {base}; zextent: 1;"
+                part = scene.render(False, clip, (clip[0] + origin[0], clip[1] + origin[1], base))
                 text.append(sheet_entry(sheet, f"{tag}_building", [part]))
                 building = (f"    building {{ sprite: {tag}_building(0); xoffset: {origin[0]}; yoffset: {origin[1]}; "
-                            f"xextent: {size[0]}; yextent: {size[1]}; zextent: {min(127, int(np.ceil(bounds[5])))}; }}\n")
+                            f"xextent: {size[0]}; yextent: {size[1]}; {place} }}\n")
             text.append(f"spritelayout {tag}_layout {{\n    ground {{ sprite: {tag}_ground(0); }}\n{building}}}\n"
                         f"item(FEAT_AIRPORTTILES, {tag}, {TILE_IDS[name] + number}) {{\n"
                         f"    property {{ substitute: 0; }}\n    graphics {{ default: {tag}_layout; }}\n}}")
